@@ -164,10 +164,34 @@ function compute(tool: CalculatorSlug, v: Record<string, number>): Result {
 export function Calculator({ tool }: { tool: CalculatorSlug }) {
   const def = DEFS[tool];
   const [vals, setVals] = useState<Record<string, number>>(def.init);
-  const set = (f: FieldDef, raw: string) => {
+  const [rawInputs, setRawInputs] = useState<Record<string, string>>({});
+  const setFromSlider = (f: FieldDef, raw: string) => {
     const x = Number(raw);
     if (Number.isNaN(x)) return;
-    setVals((s) => ({ ...s, [f.key]: Math.min(f.max, Math.max(f.min, x)) }));
+    const clamped = Math.min(f.max, Math.max(f.min, x));
+    setVals((s) => ({ ...s, [f.key]: clamped }));
+    setRawInputs((r) => {
+      if (!(f.key in r)) return r;
+      const next = { ...r };
+      delete next[f.key];
+      return next;
+    });
+  };
+  const onNumberChange = (f: FieldDef, raw: string) => {
+    setRawInputs((r) => ({ ...r, [f.key]: raw }));
+    if (raw.trim() === '') return;
+    const x = Number(raw);
+    if (!Number.isNaN(x)) {
+      setVals((s) => ({ ...s, [f.key]: Math.min(f.max, Math.max(f.min, x)) }));
+    }
+  };
+  const onNumberBlur = (f: FieldDef) => {
+    setRawInputs((r) => {
+      if (!(f.key in r)) return r;
+      const next = { ...r };
+      delete next[f.key];
+      return next;
+    });
   };
   const res = compute(tool, vals);
   const schedule = tool === 'emi' ? yearlySchedule(vals.p ?? 0, vals.r ?? 0, vals.n ?? 0) : [];
@@ -177,11 +201,14 @@ export function Calculator({ tool }: { tool: CalculatorSlug }) {
       <div className="a-up d2 flex flex-wrap overflow-hidden rounded-[28px] sm:rounded-[32px] bg-white">
         <div className="flex min-w-0 flex-[1_1_480px] flex-col gap-6 sm:gap-[30px] p-5 sm:p-[clamp(24px,4vw,44px)]">
           <div className="flex flex-col gap-1.5">
-            <h2 className="m-0 font-display text-xl sm:text-[26px] font-extrabold tracking-[-0.6px]">{def.title}</h2>
+            <h2 className="m-0 font-display text-xl sm:text-[26px] font-extrabold tracking-[-0.6px]">
+              {def.title}
+            </h2>
             <p className="m-0 text-sm sm:text-[15px] leading-[1.55] text-muted">{def.desc}</p>
           </div>
           {def.fields.map((f) => {
             const v = vals[f.key] ?? f.min;
+            const inputValue = rawInputs[f.key] ?? String(v);
             const id = `f-${f.key}`;
             return (
               <div key={f.key} className="flex flex-col gap-2 sm:gap-2.5">
@@ -197,8 +224,9 @@ export function Calculator({ tool }: { tool: CalculatorSlug }) {
                       min={f.min}
                       max={f.max}
                       step={f.step}
-                      value={v}
-                      onChange={(e) => set(f, e.target.value)}
+                      value={inputValue}
+                      onChange={(e) => onNumberChange(f, e.target.value)}
+                      onBlur={() => onNumberBlur(f)}
                       className="w-[110px] sm:w-[130px] rounded-[10px] border-[1.5px] border-transparent bg-surface px-2 sm:px-2.5 py-1 sm:py-1.5 text-right text-sm sm:text-[15px] font-bold text-ink outline-none focus:border-indigo focus:bg-white"
                     />
                     {f.kind === 'pct' ? '%' : null}
@@ -212,7 +240,7 @@ export function Calculator({ tool }: { tool: CalculatorSlug }) {
                   value={v}
                   aria-label={`${f.label} slider`}
                   aria-valuetext={fmt(v, f.kind)}
-                  onChange={(e) => set(f, e.target.value)}
+                  onChange={(e) => setFromSlider(f, e.target.value)}
                 />
                 <span className="flex justify-between text-xs text-subtle" aria-hidden>
                   <span>{fmt(f.min, f.kind)}</span>

@@ -10,7 +10,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "node -e \"console.error('Run pnpm e2e from the repository root. It starts an isolated test stack.');process.exit(1)\""
   },
   "dependencies": {
     "@dk/shared": "workspace:*",
@@ -34,6 +34,6 @@
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3",
-    "vitest": "5.1.0"
+    "vitest": "5.1.2"
   }
 }

@@ -6,11 +6,13 @@ import { AppError, forbidden, unauthorized } from '../utils/errors';
 export const LEAD_TOKEN_TTL = 2 * 60 * 60;
 export const SESSION_COOKIE = 'dk_staff';
 
+export type StaffRole = 'admin' | 'agent' | 'seo_manager';
+
 export interface StaffContext {
   id: string;
   email: string;
   name: string;
-  role: 'admin' | 'agent';
+  role: StaffRole;
 }
 
 declare module 'express-serve-static-core' {
@@ -52,13 +54,26 @@ export const requireStaff: RequestHandler = async (req, res, next) => {
 export const requireAdmin: RequestHandler = (_req, res, next) =>
   res.locals.staff?.role === 'admin' ? next() : next(forbidden());
 
+/** CRM portal: admins and agents. SEO managers stay out of customer PII and queues. */
+export const requireCrmStaff: RequestHandler = (_req, res, next) => {
+  const role = res.locals.staff?.role;
+  return role === 'admin' || role === 'agent' ? next() : next(forbidden());
+};
+
+/** SEO portal: admins and SEO managers. Agents stay out. */
+export const requireSeoManager: RequestHandler = (_req, res, next) => {
+  const role = res.locals.staff?.role;
+  return role === 'admin' || role === 'seo_manager' ? next() : next(forbidden());
+};
+
 /**
  * CSRF guard for cookie-authenticated writes. The cookie is SameSite=Strict; this also rejects
- * cross-origin requests whose Origin header does not match an allowed origin.
+ * cross-origin requests whose Origin header or Sec-Fetch-Site indicates a cross-site write.
  */
 export function sameOrigin(allowed: string[]): RequestHandler {
   return (req, _res, next) => {
     if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
+    if (req.get('sec-fetch-site') === 'cross-site') return next(forbidden());
     const origin = req.get('origin');
     if (!origin) return next();
     const self = `${req.protocol}://${req.get('host')}`;

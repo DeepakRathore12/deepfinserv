@@ -56,6 +56,9 @@ const TONE: Record<string, string> = {
   resolved: 'bg-mint text-green',
   rejected: 'bg-rose text-danger',
   closed: 'bg-surface text-muted',
+  draft: 'bg-surface text-muted',
+  published: 'bg-mint text-green',
+  archived: 'bg-rose text-danger',
 };
 
 export function Status({ value }: { value: string }) {

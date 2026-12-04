@@ -143,7 +143,12 @@ export function StepVerify({
             {otp.verifying || busy ? 'Finding offers…' : 'Verify and see offers'}
           </button>
         ) : (
-          <button type="button" className="btn btn-primary w-full sm:w-auto" disabled={otp.sending} onClick={send}>
+          <button
+            type="button"
+            className="btn btn-primary w-full sm:w-auto"
+            disabled={otp.sending}
+            onClick={send}
+          >
             {otp.sending ? 'Sending…' : 'Send code'}
           </button>
         )}

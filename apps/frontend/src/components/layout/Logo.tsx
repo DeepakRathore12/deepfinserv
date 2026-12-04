@@ -1,24 +1,53 @@
+import Image from 'next/image';
 import Link from 'next/link';
+import logoDefault from '@/assets/logo.png';
+import logoOnDark from '@/assets/logo-on-dark.png';
+import markDefault from '@/assets/logo-mark.png';
+import markOnDark from '@/assets/logo-mark-on-dark.png';
 
-export function Logo({ size = 38 }: { size?: number }) {
+export interface LogoProps {
+  /** Target height in pixels on desktop/tablet screens. */
+  size?: number;
+  /** Use `onDark` when rendered on dark navy backgrounds (e.g. footer, SEO sidebar). */
+  variant?: 'default' | 'onDark';
+  /** Render only the coin-stack growth emblem (e.g. collapsed sidebars). */
+  markOnly?: boolean;
+  href?: string;
+  className?: string;
+}
+
+export function Logo({
+  size = 38,
+  variant = 'default',
+  markOnly = false,
+  href = '/',
+  className = '',
+}: LogoProps) {
+  const asset = markOnly
+    ? variant === 'onDark'
+      ? markOnDark
+      : markDefault
+    : variant === 'onDark'
+      ? logoOnDark
+      : logoDefault;
+
+  const width = Math.round((size * asset.width) / asset.height);
+
   return (
     <Link
-      href="/"
-      className="flex items-center gap-2.5 text-ink no-underline hover:text-ink"
+      href={href}
+      className={`inline-flex shrink-0 items-center no-underline ${className}`.trim()}
       aria-label="DeepFinServ home"
     >
-      <svg aria-hidden="true" width={size} height={size} viewBox="0 0 38 38">
-        <rect width="38" height="38" rx="11" fill="#2B3A9A" />
-        <path
-          d="M13 10h5.5a9 9 0 0 1 0 18H13z"
-          fill="none"
-          stroke="#FFFFFF"
-          strokeWidth="2.8"
-          strokeLinejoin="round"
-        />
-        <circle cx="18.5" cy="19" r="2.4" fill="#F5A524" />
-      </svg>
-      <span className="font-display text-[21px] font-extrabold tracking-[-0.5px]">DeepFinServ</span>
+      <Image
+        src={asset}
+        alt="DeepFinServ"
+        width={width}
+        height={size}
+        priority
+        unoptimized
+        className={markOnly ? 'block h-auto object-contain' : 'block h-auto max-w-[154px] object-contain sm:max-w-none'}
+      />
     </Link>
   );
 }

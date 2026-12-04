@@ -1,4 +1,5 @@
-import type { Faq } from '@dk/shared';
+import Link from 'next/link';
+import type { Faq, PageDocument } from '@dk/shared';
 import { FaqList } from '../ui/FaqList';
 import { SITE } from '@/lib/site';
 
@@ -25,18 +26,27 @@ export const HOME_FAQS: Faq[] = [
   },
 ];
 
-export function HomeFaq() {
+export function HomeFaq({ content }: { content?: PageDocument }) {
+  const items = content?.faqs?.length ? content.faqs : HOME_FAQS;
+  const title = content?.sections.faqTitle || 'Questions people ask us';
   return (
     <section className="bg-surface">
       <div className="container-site flex flex-wrap gap-8 sm:gap-14 py-12 sm:py-16 md:py-[104px]">
         <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
-          <h2 className="h-display m-0">Questions people ask us</h2>
-          <p className="m-0 text-base leading-relaxed text-muted">
-            Call a loan expert on <a href={SITE.phoneHref}>{SITE.phoneDisplay}</a>, {SITE.hours}.
-          </p>
+          <h2 className="h-display m-0">{title}</h2>
+          {SITE.phone ? (
+            <p className="m-0 text-base leading-relaxed text-muted">
+              Call a loan expert on <a href={SITE.phone.href}>{SITE.phone.display}</a>
+              {SITE.hours ? `, ${SITE.hours}` : ''}.
+            </p>
+          ) : (
+            <p className="m-0 text-base leading-relaxed text-muted">
+              Prefer to talk? <Link href="/contact">Request a callback</Link> from a loan expert.
+            </p>
+          )}
         </div>
         <div className="min-w-0 flex-[2_1_560px]">
-          <FaqList items={HOME_FAQS} />
+          <FaqList items={items} />
         </div>
       </div>
     </section>

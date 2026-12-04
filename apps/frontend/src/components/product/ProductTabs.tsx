@@ -4,7 +4,8 @@ import { BASE_DOCS, type Product } from '@dk/shared';
 import { Tabs } from '../ui/Tabs';
 import { FaqList } from '../ui/FaqList';
 
-export function ProductTabs({ p }: { p: Product }) {
+export function ProductTabs({ p, faqs }: { p: Product; faqs?: { q: string; a: string }[] }) {
+  const faqItems = faqs?.length ? faqs : p.faqs;
   const docGroups = [
     { title: 'If you are salaried', items: [...BASE_DOCS.salaried, ...p.extraDocs] },
     { title: 'If you are self-employed', items: [...BASE_DOCS.self, ...p.extraDocs] },
@@ -19,14 +20,19 @@ export function ProductTabs({ p }: { p: Product }) {
           panel: (
             <ul className="m-0 grid list-none grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 p-0">
               {p.features.map((f) => (
-                <li key={f.t} className="lift flex flex-col gap-2.5 rounded-3xl bg-card p-5 sm:p-6 hover:bg-lilac">
+                <li
+                  key={f.t}
+                  className="lift flex flex-col gap-2.5 rounded-3xl bg-card p-5 sm:p-6 hover:bg-lilac"
+                >
                   <span
                     aria-hidden
                     className="flex h-10 w-10 items-center justify-center rounded-xl bg-white"
                   >
                     <Check size={20} strokeWidth={2} className="text-indigo" />
                   </span>
-                  <h3 className="m-0 font-display text-lg sm:text-[19px] font-bold tracking-[-0.3px]">{f.t}</h3>
+                  <h3 className="m-0 font-display text-lg sm:text-[19px] font-bold tracking-[-0.3px]">
+                    {f.t}
+                  </h3>
                   <p className="m-0 text-sm sm:text-[14.5px] leading-relaxed text-muted">{f.d}</p>
                 </li>
               ))}
@@ -121,7 +127,7 @@ export function ProductTabs({ p }: { p: Product }) {
           label: 'FAQs',
           panel: (
             <div className="max-w-[860px]">
-              <FaqList items={p.faqs} tone="card" />
+              <FaqList items={faqItems} tone="card" />
             </div>
           ),
         },

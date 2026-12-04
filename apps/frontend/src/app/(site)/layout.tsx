@@ -6,7 +6,9 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
   return (
     <>
       <SiteHeader />
-      <main id="main" className="pb-16 max-[720px]:pb-24 md:pb-0">{children}</main>
+      <main id="main" className="pb-16 max-[720px]:pb-24 md:pb-0">
+        {children}
+      </main>
       <MobileBar />
     </>
   );

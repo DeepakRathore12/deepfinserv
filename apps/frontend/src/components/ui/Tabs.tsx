@@ -30,7 +30,7 @@ export function Tabs({ items, label }: { items: TabItem[]; label: string }) {
       <div
         role="tablist"
         aria-label={label}
-        className="flex max-w-full gap-1 self-start overflow-x-auto rounded-full bg-surface p-[5px]"
+        className="flex max-w-full flex-wrap gap-1 self-start rounded-[22px] sm:rounded-full bg-surface p-[5px]"
       >
         {items.map((t, i) => {
           const on = t.id === active;

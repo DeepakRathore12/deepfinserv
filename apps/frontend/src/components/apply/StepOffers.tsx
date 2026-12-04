@@ -50,7 +50,11 @@ export function StepOffers({
           </p>
         </div>
         {!isCard && offers.length > 1 ? (
-          <div role="radiogroup" aria-label="Sort offers" className="flex max-w-full overflow-x-auto gap-1 rounded-full bg-surface p-1">
+          <div
+            role="radiogroup"
+            aria-label="Sort offers"
+            className="flex max-w-full overflow-x-auto gap-1 rounded-full bg-surface p-1"
+          >
             {(
               [
                 ['apr', 'Lowest rate'],
@@ -163,7 +167,11 @@ export function StepOffers({
                   </a>
                 ) : null}
               </span>
-              <button type="button" className="btn btn-primary min-h-11 sm:min-h-[46px] w-full sm:w-auto" onClick={() => onPick(o)}>
+              <button
+                type="button"
+                className="btn btn-primary min-h-11 sm:min-h-[46px] w-full sm:w-auto"
+                onClick={() => onPick(o)}
+              >
                 Choose this offer
               </button>
             </div>

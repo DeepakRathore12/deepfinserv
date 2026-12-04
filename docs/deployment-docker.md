@@ -26,13 +26,14 @@ You need:
 5. **Key pair:** you can choose "Proceed without a key pair". The steps below use the AWS console's browser terminal, which does not need a key file.
 6. **Security group** (inbound):
 
-   | Port | Source | Why |
-   |------|--------|-----|
+   | Port | Source         | Why                                     |
+   | ---- | -------------- | --------------------------------------- |
    | 22   | **My IP only** | Browser terminal / SSH (see note below) |
-   | 80   | Anywhere | HTTP and certificate checks |
-   | 443  | Anywhere | HTTPS |
+   | 80   | Anywhere       | HTTP and certificate checks             |
+   | 443  | Anywhere       | HTTPS                                   |
 
    Do not open 3000, 4000 or 5432.
+
 7. After launch, allocate an **Elastic IP** and attach it, so the address survives restarts.
 
 **Open the server terminal from the AWS portal:** EC2 -> Instances -> select the instance -> **Connect** -> **EC2 Instance Connect** tab -> **Connect**. A terminal opens in the browser, logged in as `ec2-user`. If it says it cannot connect, add an inbound rule on port 22 for the **EC2 Instance Connect** IP range of your region (listed in the AWS docs under "EC2 Instance Connect"), then try again.
@@ -97,13 +98,16 @@ openssl rand -base64 32   # run three times: DATA_ENCRYPTION_KEY, HASH_PEPPER, T
    docker run --rm -e PGPASSWORD='<RDS_PASSWORD>' postgres:16-alpine \
      psql "host=<RDS_ENDPOINT> port=5432 user=<RDS_USER> dbname=postgres sslmode=require" -c "CREATE DATABASE dk_finance"
    ```
+
 3. In `.env`:
 
    ```
    DATABASE_URL=postgres://<RDS_USER>:<RDS_PASSWORD>@<RDS_ENDPOINT>:5432/dk_finance
    DATABASE_SSL=true
    ```
+
    Leave `COMPOSE_PROFILES` unset so the `db` container does not start. The API image already contains Amazon's RDS certificate bundle, so the connection is encrypted and verified.
+
 4. Turn on automated backups in RDS (Modify -> Backup retention, 7 days or more) and take a manual snapshot before each update. `backup-db.sh` is for the Docker database only.
 
 **Postgres in Docker.** Set `COMPOSE_PROFILES=localdb`, `DATABASE_URL=postgres://dk:<POSTGRES_PASSWORD>@db:5432/dk_finance` and `DATABASE_SSL=false`. Use `backup-db.sh` (step 9).
@@ -125,6 +129,12 @@ OTP_PROVIDER=msg91            # plus the MSG91_* values
 ```
 
 In production the API refuses to start with `OTP_PROVIDER=console`, and sample lenders are hidden.
+
+### Company identity and contact details (optional)
+
+Nine public values control the contact details, address and Grievance Officer shown on the site:
+`NEXT_PUBLIC_LEGAL_ENTITY_NAME`, `NEXT_PUBLIC_CONTACT_PERSON`, `NEXT_PUBLIC_CONTACT_ADDRESS`, `NEXT_PUBLIC_CONTACT_PHONE`, `NEXT_PUBLIC_CONTACT_WHATSAPP`, `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_BUSINESS_HOURS`, `NEXT_PUBLIC_GRIEVANCE_OFFICER_NAME`, `NEXT_PUBLIC_GRIEVANCE_EMAIL`.
+Leave them empty until the owner confirms them; the site then hides the field and shows a callback or grievance-form message. They are public, compiled into the browser bundle, and must never contain secrets. Rebuild `web` after changing them. Formats are in `.env.example`.
 
 ### Demo or staging (no SMS yet)
 
@@ -169,6 +179,7 @@ Build `api` and `web` one at a time, as shown above. Building both together can 
 
    The Elastic IP must be attached to the instance, and ports 80 and 443 open in its security group. Wait until both names return that IP (usually 5 to 30 minutes): `nslookup deepfinserv.in` and `nslookup www.deepfinserv.in`, or check at https://dnschecker.org. Do not run `init-ssl.sh` before that, or Let's Encrypt fails.
    Then set in `.env`: `DOMAIN=deepfinserv.in`, `LETSENCRYPT_EMAIL=<your email>`, `SITE_URL=https://deepfinserv.in`, `NGINX_CONF=prod-https`, `COOKIE_SECURE=true`, and rebuild `web` (`SITE_URL` is baked in): `docker compose build web && docker compose up -d`.
+
 2. Run:
 
    ```bash
@@ -176,6 +187,7 @@ Build `api` and `web` one at a time, as shown above. Building both together can 
    ```
 
    To rehearse without hitting Let's Encrypt rate limits, run `STAGING=1 bash infra/scripts/init-ssl.sh` first (browsers will show a warning), then `FORCE=1 bash infra/scripts/init-ssl.sh` for the real one.
+
 3. Open `https://deepfinserv.in`. `www.deepfinserv.in` redirects to it. Certificates renew automatically and nginx reloads every 6 hours to pick them up.
 
 For a plain-HTTP-only setup (`NGINX_CONF=prod-http`), skip this step and run `docker compose up -d nginx`.
@@ -204,7 +216,7 @@ docker compose run --rm api node dist/database/cli.js migrate
 docker compose up -d api web
 ```
 
-Changes to `SITE_URL`, `GTM_ID`, `GA4_ID`, `GSC_VERIFICATION` or `ALLOW_INDEXING` are baked into the web image, so rebuild `web` after editing them. Changes to the other `.env` values only need `docker compose up -d api`.
+Changes to `SITE_URL`, `GTM_ID`, `GA4_ID`, `GSC_VERIFICATION`, `ALLOW_INDEXING` or any `NEXT_PUBLIC_*` company contact value (see below) are baked into the web image, so rebuild `web` after editing them. Changes to the other `.env` values only need `docker compose up -d api`.
 
 **Rollback:** `git checkout <previous-commit>`, rebuild, `up -d`. Migrations are forward-only; restore a backup if one must be undone.
 
@@ -227,29 +239,29 @@ gunzip -c backups/<file>.sql.gz | docker compose exec -T db psql -U dk dk_financ
 
 ## 10. Everyday commands
 
-| Task | Command |
-|------|---------|
-| Status | `docker compose ps` |
-| Live logs | `docker compose logs -f api` (or `web`, `nginx`, `db`) |
-| Restart one service | `docker compose restart api` |
-| Stop everything | `docker compose down` (data is kept) |
-| Disk usage | `docker system df`; clean with `docker image prune -f` |
-| Database shell (Docker db) | `docker compose exec db psql -U dk dk_finance` |
-| Database shell (RDS) | `docker run --rm -it postgres:16-alpine psql "<DATABASE_URL>?sslmode=require"` |
+| Task                       | Command                                                                        |
+| -------------------------- | ------------------------------------------------------------------------------ |
+| Status                     | `docker compose ps`                                                            |
+| Live logs                  | `docker compose logs -f api` (or `web`, `nginx`, `db`)                         |
+| Restart one service        | `docker compose restart api`                                                   |
+| Stop everything            | `docker compose down` (data is kept)                                           |
+| Disk usage                 | `docker system df`; clean with `docker image prune -f`                         |
+| Database shell (Docker db) | `docker compose exec db psql -U dk dk_finance`                                 |
+| Database shell (RDS)       | `docker run --rm -it postgres:16-alpine psql "<DATABASE_URL>?sslmode=require"` |
 
 **Never** run `docker compose down -v`: it deletes the database volume and the certificates.
 
 ## 11. Troubleshooting
 
-| Symptom | Likely cause |
-|---------|--------------|
-| `api` keeps restarting | `docker compose logs api`. Usually a missing or short key, or `OTP_PROVIDER=console` with `NODE_ENV=production`. |
-| nginx will not start | No certificate yet. Run `init-ssl.sh`, or use `NGINX_CONF=prod-http`. |
-| Certificate request fails | DNS not pointing at the server yet, or port 80 closed in the security group. |
-| 502 Bad Gateway | `api` or `web` is down or still starting. Check `docker compose ps`. |
-| Cannot log in to `/admin` over HTTP | `COOKIE_SECURE=true` needs HTTPS. Use `false` only for HTTP testing. |
-| Logo upload fails | Image over 200 KB, or not PNG/JPEG/WebP (SVG is refused). |
-| Build killed | Out of memory. Add swap (step 2) or use a bigger instance. |
+| Symptom                             | Likely cause                                                                                                     |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `api` keeps restarting              | `docker compose logs api`. Usually a missing or short key, or `OTP_PROVIDER=console` with `NODE_ENV=production`. |
+| nginx will not start                | No certificate yet. Run `init-ssl.sh`, or use `NGINX_CONF=prod-http`.                                            |
+| Certificate request fails           | DNS not pointing at the server yet, or port 80 closed in the security group.                                     |
+| 502 Bad Gateway                     | `api` or `web` is down or still starting. Check `docker compose ps`.                                             |
+| Cannot log in to `/admin` over HTTP | `COOKIE_SECURE=true` needs HTTPS. Use `false` only for HTTP testing.                                             |
+| Logo upload fails                   | Image over 200 KB, or not PNG/JPEG/WebP (SVG is refused).                                                        |
+| Build killed                        | Out of memory. Add swap (step 2) or use a bigger instance.                                                       |
 
 ## Known limits
 

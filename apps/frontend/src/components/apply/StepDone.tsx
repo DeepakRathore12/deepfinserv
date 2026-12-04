@@ -60,19 +60,25 @@ export function StepDone({ done, isCard }: { done: ApplicationDone; isCard: bool
               <span className="text-[13.5px] text-on-navy">Calls you within 2 working hours</span>
             </span>
           </span>
-          <div className="flex flex-wrap gap-2">
-            <a href={SITE.phoneHref} className="btn min-h-11 bg-white text-sm text-navy hover:text-navy">
-              Call us now
-            </a>
-            <a
-              href={SITE.whatsappHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn min-h-11 bg-[#25D366] text-sm text-[#08361C] hover:text-[#08361C]"
-            >
-              Chat on WhatsApp
-            </a>
-          </div>
+          {SITE.phone || SITE.whatsapp ? (
+            <div className="flex flex-wrap gap-2">
+              {SITE.phone ? (
+                <a href={SITE.phone.href} className="btn min-h-11 bg-white text-sm text-navy hover:text-navy">
+                  Call us now
+                </a>
+              ) : null}
+              {SITE.whatsapp ? (
+                <a
+                  href={SITE.whatsapp.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn min-h-11 bg-[#25D366] text-sm text-[#08361C] hover:text-[#08361C]"
+                >
+                  Chat on WhatsApp
+                </a>
+              ) : null}
+            </div>
+          ) : null}
         </div>
         <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-3 rounded-[20px] border-[1.5px] border-line p-[22px]">
           <strong className="text-base">Keep these ready</strong>

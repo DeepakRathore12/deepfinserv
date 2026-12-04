@@ -8,6 +8,11 @@ REL="$BASE/releases/$(date +%Y%m%d%H%M%S)"
 mkdir -p "$REL"
 tar -xzf "$TARBALL" -C "$REL"
 
+# Trusted CA for the database (DATABASE_SSL=true). Node reads NODE_EXTRA_CA_CERTS when it starts, so it has to be
+# exported here and cannot come from api.env. Only set when the file exists; see docs/deployment.md.
+DB_CA_FILE="${DK_DB_CA_FILE:-/etc/dkfinance/db-ca.pem}"
+if [ -f "$DB_CA_FILE" ]; then export NODE_EXTRA_CA_CERTS="$DB_CA_FILE"; fi
+
 cd "$REL/apps/backend"
 node --env-file=/etc/dkfinance/api.env dist/database/cli.js migrate
 

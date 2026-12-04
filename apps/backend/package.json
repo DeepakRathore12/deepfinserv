@@ -5,11 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=.env src/server.ts",
+    "dev:remote-staging": "tsx watch --env-file-if-exists=.env src/server.ts --allow-remote-staging-db",
+    "dev:remote-staging:readonly": "tsx watch --env-file-if-exists=.env src/server.ts --allow-remote-staging-db --readonly-db",
+    "db:check": "tsx --env-file-if-exists=.env src/database/check.ts",
     "build": "tsup",
-    "start": "node --env-file-if-exists=.env dist/server.js",
+    "start": "node --env-file-if-exists=.env dist/server.js --local-dev",
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit",
     "test": "vitest run",
+    "e2e": "tsx scripts/e2e-stack.ts",
     "migrate": "tsx --env-file-if-exists=.env src/database/cli.ts migrate",
     "migrate:rollback": "tsx --env-file-if-exists=.env src/database/cli.ts rollback",
     "seed": "tsx --env-file-if-exists=.env src/database/cli.ts seed",
@@ -25,7 +29,7 @@
     "cookie-parser": "1.4.7",
     "cors": "2.8.6",
     "express": "5.3.0",
-    "express-rate-limit": "8.7.4",
+    "express-rate-limit": "8.7.5",
     "helmet": "8.3.0",
     "knex": "3.3.0",
     "pg": "8.23.1",
@@ -46,6 +50,6 @@
     "tsup": "9.0.0",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
-    "vitest": "5.1.0"
+    "vitest": "5.1.2"
   }
 }

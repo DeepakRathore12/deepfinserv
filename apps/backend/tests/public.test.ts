@@ -7,7 +7,8 @@ afterAll(() => db.destroy());
 
 describe('health and reference data', () => {
   it('reports healthy', async () => {
-    await api().get('/api/v1/health').expect(200, { status: 'ok' });
+    // `mode: 'test'` is how the E2E suite recognises a test-mode API; it is absent outside test mode.
+    await api().get('/api/v1/health').expect(200, { status: 'ok', mode: 'test' });
   });
   it('lists starting APR per product from live rate cards', async () => {
     const r = await api().get('/api/v1/products').expect(200);
@@ -53,6 +54,21 @@ describe('OTP', () => {
     const row = await db('otp_challenges').orderBy('created_at', 'desc').first();
     expect(JSON.stringify(row)).not.toContain(m);
     expect(decrypt(row.mobile_enc)).toBe(m);
+  });
+  it('never creates leads, consents or lead tokens before OTP verification', async () => {
+    const m = mobile();
+    const beforeLeads = Number((await db('leads').count({ n: '*' }).first())!.n);
+    const beforeScores = Number((await db('credit_score_requests').count({ n: '*' }).first())!.n);
+    const r = await api().post('/api/v1/otp/send').send({ mobile: m, purpose: 'apply', loan }).expect(201);
+    expect(r.body.leadId).toBeUndefined();
+    expect(r.body.leadToken).toBeUndefined();
+    const rScore = await api()
+      .post('/api/v1/otp/send')
+      .send({ mobile: mobile(), purpose: 'score', scoreRequest: { fullName: 'Test', pan: 'ABCDE1234F' } })
+      .expect(201);
+    expect(rScore.body.leadId).toBeUndefined();
+    expect(Number((await db('leads').count({ n: '*' }).first())!.n)).toBe(beforeLeads);
+    expect(Number((await db('credit_score_requests').count({ n: '*' }).first())!.n)).toBe(beforeScores);
   });
 });
 
@@ -235,5 +251,9 @@ describe('credit score and forms', () => {
       .post('/api/v1/grievances')
       .send({ message: 'x'.repeat(200_000) })
       .expect(413);
+  });
+  it('returns 422 instead of 500 on malformed public query params', async () => {
+    await api().get('/api/v1/blogs?page=abc').expect(422);
+    await api().get('/api/v1/seo-landings/by-path?path=a/b/c/d').expect(422);
   });
 });

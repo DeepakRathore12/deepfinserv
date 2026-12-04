@@ -25,6 +25,17 @@ jobs:
           NEXT_PUBLIC_ALLOW_INDEXING: 'true'
           NEXT_PUBLIC_GTM_ID: ${{ vars.GTM_ID }}
           NEXT_PUBLIC_GSC_VERIFICATION: ${{ vars.GSC_VERIFICATION }}
+          # Public company identity and contact details. These are public values compiled into the site, so
+          # they are repository/environment variables, not secrets. Unset (empty) fields stay hidden.
+          NEXT_PUBLIC_LEGAL_ENTITY_NAME: ${{ vars.NEXT_PUBLIC_LEGAL_ENTITY_NAME }}
+          NEXT_PUBLIC_CONTACT_PERSON: ${{ vars.NEXT_PUBLIC_CONTACT_PERSON }}
+          NEXT_PUBLIC_CONTACT_ADDRESS: ${{ vars.NEXT_PUBLIC_CONTACT_ADDRESS }}
+          NEXT_PUBLIC_CONTACT_PHONE: ${{ vars.NEXT_PUBLIC_CONTACT_PHONE }}
+          NEXT_PUBLIC_CONTACT_WHATSAPP: ${{ vars.NEXT_PUBLIC_CONTACT_WHATSAPP }}
+          NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.NEXT_PUBLIC_CONTACT_EMAIL }}
+          NEXT_PUBLIC_BUSINESS_HOURS: ${{ vars.NEXT_PUBLIC_BUSINESS_HOURS }}
+          NEXT_PUBLIC_GRIEVANCE_OFFICER_NAME: ${{ vars.NEXT_PUBLIC_GRIEVANCE_OFFICER_NAME }}
+          NEXT_PUBLIC_GRIEVANCE_EMAIL: ${{ vars.NEXT_PUBLIC_GRIEVANCE_EMAIL }}
         run: pnpm -r build
       - name: Package release
         run: |

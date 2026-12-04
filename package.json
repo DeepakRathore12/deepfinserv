@@ -3,7 +3,7 @@
   "private": true,
   "packageManager": "pnpm@10.28.0",
   "engines": {
-    "node": ">=22"
+    "node": "^20.19.0 || >=22"
   },
   "scripts": {
     "dev": "pnpm -r --parallel dev",
@@ -11,6 +11,8 @@
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
+    "e2e": "pnpm --filter @dk/backend e2e",
+    "db:check": "pnpm --filter @dk/backend db:check",
     "format": "prettier --write ."
   },
   "devDependencies": {

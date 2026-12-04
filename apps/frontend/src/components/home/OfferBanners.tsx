@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { CoinsArt, GaugeArt, HouseArt } from '../illustrations/art';
+import { CoinsArt, HouseArt } from '../illustrations/art';
 
 const pill = 'self-start rounded-full px-[18px] py-2.5 text-sm font-bold';
 
@@ -13,7 +13,7 @@ export function OfferBanners({ btRate }: { btRate: number }) {
         >
           <span className="relative flex max-w-[230px] flex-col justify-between gap-3 sm:gap-[18px]">
             <span className="font-display text-xl sm:text-2xl leading-[1.15] sm:leading-[1.12] font-bold tracking-[-0.5px]">
-              Personal loan up to ₹40 lakh, with quick approvals
+              Personal loan up to ₹40 lakh from top banks &amp; NBFCs
             </span>
             <span className={`${pill} bg-white text-indigo`}>Apply now</span>
           </span>

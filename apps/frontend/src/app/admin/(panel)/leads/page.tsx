@@ -109,11 +109,7 @@ function Leads() {
                   {inr(r.amount)} · {r.tenureMonths} mo
                 </td>
                 <td className="px-4 py-3">{inr(r.monthlyIncome)}</td>
-                <td className="px-4 py-3 tabular-nums">
-                  <a href={`tel:+91${r.mobile}`} className="font-semibold text-ink hover:text-indigo">
-                    {r.mobile}
-                  </a>
-                </td>
+                <td className="px-4 py-3 tabular-nums font-semibold text-ink">{r.mobile}</td>
                 <td className="px-4 py-3">
                   <Status value={r.status} />
                 </td>

@@ -24,9 +24,25 @@ No personal data goes into events. Mark `lead_created` and `application_submitte
 
 Search Console: set `NEXT_PUBLIC_GSC_VERIFICATION` and submit `/sitemap.xml`.
 
+## SEO manager portal
+
+Staff with role `seo_manager` sign in at `/seo/login` (same session cookie as `/admin`). They can:
+
+- Draft and publish Markdown blog posts at `/blog` and `/blog/{slug}` (title, excerpt, body, meta title/description). Blog editor includes a short SEO checklist (title, meta, H1 = title, publish date).
+- Edit structured page content at `/seo/pages` for every marketing path (home, loans, products, calculators, contact shells, about/privacy/terms, blog index). Tabs: **SEO** | **On-page** | **FAQs** | **Sections/Body**. Soft character counters for title (~30–60) and meta description (~120–160); not hard blocks.
+- Soft publish: edits save to `page_documents.draft`; **Publish** copies to `published` and syncs `page_seo`. The public site always reads published only via `GET /page-content`, with code defaults if a field is empty or the API is down.
+- Manage **product × location landing pages** at `/seo/landings` (create/edit, FAQs, SERP preview, publish). Public URLs: `/{product}/{state?}/{city?}`. Location pages require unique main copy before publish (doorway guard). FAQ text is on-page only — no FAQPage JSON-LD.
+- Manage SEO products and locations; view sitemap URLs and analytics placeholders (GSC/GA4 not fabricated).
+- Admins can use the same portal. Agents cannot.
+
+Editable fields (per path): `seo.*`, `onPage.h1` / `intro`, optional `faqs[]`, and page-type `sections` (hero stats, process copy, calculator tab label, prose Markdown `body`, product short/card lines).
+
+Create a user: `pnpm --filter @dk/backend staff:create seo@example.com "SEO Manager" seo_manager`.
+
+`robots.txt` disallows `/seo` and `/admin`. Published blogs are included in `sitemap.xml`. Publish bumps `updated_at` so sitemap `lastModified` moves with content.
+
 ## Content work that moves rankings
 
-The site can rank for "personal loan in <city>" and calculator terms only with real, specific content. Next
-steps worth doing: city pages for cities DeepFinServ actually serves (with the local office address, not doorway
-pages), lender-specific comparison pages once rate cards are real, and a short guide per product written by
-someone who has closed those loans.
+Use the blog for product guides and comparison explainers. Next steps still worth doing: city pages for cities
+DeepFinServ actually serves (with the local office address, not doorway pages), and lender-specific comparison
+pages once rate cards are real.

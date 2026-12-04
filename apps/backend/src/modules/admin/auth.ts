@@ -29,18 +29,26 @@ authRouter.post('/login', loginLimiter, validate(loginSchema), async (req, res) 
     await argon2.verify(await DUMMY_HASH, password);
     throw fail;
   }
-  if (user.locked_until && new Date(user.locked_until).getTime() > Date.now()) {
-    throw new AppError(423, 'locked', `Too many failed attempts. Try again after ${LOCK_MINUTES} minutes.`);
-  }
-  if (!(await argon2.verify(user.password_hash, password))) {
-    const failed = user.failed_logins + 1;
-    await db('staff_users')
-      .where({ id: user.id })
-      .update({
-        failed_logins: failed >= LOCK_AFTER ? 0 : failed,
-        locked_until: failed >= LOCK_AFTER ? new Date(Date.now() + LOCK_MINUTES * 60_000) : null,
-      });
+  const passwordOk = await argon2.verify(user.password_hash, password);
+  const locked = Boolean(user.locked_until && new Date(user.locked_until).getTime() > Date.now());
+  if (!passwordOk) {
+    if (!locked) {
+      await db('staff_users')
+        .where({ id: user.id })
+        .update({
+          failed_logins: db.raw('CASE WHEN failed_logins + 1 >= ? THEN 0 ELSE failed_logins + 1 END', [
+            LOCK_AFTER,
+          ]),
+          locked_until: db.raw(
+            `CASE WHEN failed_logins + 1 >= ? THEN now() + interval '${LOCK_MINUTES} minutes' ELSE locked_until END`,
+            [LOCK_AFTER],
+          ),
+        });
+    }
     throw fail;
+  }
+  if (locked) {
+    throw new AppError(423, 'locked', `Too many failed attempts. Try again after ${LOCK_MINUTES} minutes.`);
   }
   const sid = sessionId();
   const ttl = env.SESSION_TTL_HOURS * 3600_000;

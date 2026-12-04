@@ -5,7 +5,7 @@ const base = (o: Partial<Options>) =>
   rateLimit({
     standardHeaders: 'draft-8',
     legacyHeaders: false,
-    skip: () => env.NODE_ENV === 'test' || env.OTP_ECHO === 'true',
+    skip: () => env.NODE_ENV === 'test',
     handler: (_req, res) =>
       res.status(429).json({
         error: {

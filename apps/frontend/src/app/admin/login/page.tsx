@@ -16,8 +16,11 @@ export default function AdminLogin() {
     setBusy(true);
     setError(null);
     try {
-      await postJson('/admin/auth/login', { email: f.get('email'), password: f.get('password') });
-      router.replace('/admin');
+      const logged = await postJson<{ staff: { role: string } }>('/admin/auth/login', {
+        email: f.get('email'),
+        password: f.get('password'),
+      });
+      router.replace(logged.staff.role === 'seo_manager' ? '/seo' : '/admin');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not sign in');
       setBusy(false);

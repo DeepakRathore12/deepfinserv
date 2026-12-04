@@ -1,16 +1,19 @@
 import Link from 'next/link';
 import { FOOTER_PRODUCTS, SITE } from '@/lib/site';
 import { ArrowChip } from '../ui/ArrowChip';
+import { Logo } from './Logo';
 
 const linkCls = 'text-on-navy no-underline hover:text-white';
 
 export function SiteFooter({ withCta = true }: { withCta?: boolean }) {
   return (
     <footer className="bg-navy text-on-navy">
-      <div className={`container-site flex flex-col gap-10 sm:gap-14 pb-12 max-[720px]:pb-28 md:pb-9 ${withCta ? 'pt-10 sm:pt-[72px]' : 'pt-8 sm:pt-12'}`}>
+      <div
+        className={`container-site flex flex-col gap-10 sm:gap-14 pb-12 max-[720px]:pb-28 md:pb-9 ${withCta ? 'pt-10 sm:pt-[72px]' : 'pt-8 sm:pt-12'}`}
+      >
         {withCta ? (
           <div className="flex flex-wrap items-center justify-between gap-5 sm:gap-6 rounded-[24px] sm:rounded-[32px] bg-indigo p-6 sm:p-[clamp(28px,4vw,44px)]">
-            <h2 className="m-0 max-w-[600px] font-display text-[clamp(24px,3.6vw,44px)] leading-[1.05] sm:leading-[1.02] font-extrabold tracking-[-1.2px] sm:tracking-[-1.4px] text-white">
+            <h2 className="m-0 max-w-[600px] font-display text-[clamp(24px,3.6vw,40px)] leading-[1.15] font-bold tracking-[-0.03em] text-white">
               See your loan offers in two minutes
             </h2>
             <Link
@@ -24,25 +27,40 @@ export function SiteFooter({ withCta = true }: { withCta?: boolean }) {
         ) : null}
         <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-8 sm:gap-12 text-sm">
           <div className="flex max-w-[320px] flex-[1_1_260px] flex-col gap-3">
-            <span className="font-display text-[21px] font-extrabold text-white">DeepFinServ</span>
-            <address className="not-italic leading-[1.7]">
-              {SITE.address}
-              <br />
-              Toll free:{' '}
-              <a href={SITE.phoneHref} className={linkCls}>
-                {SITE.phoneDisplay}
-              </a>
-              <br />
-              <a href={`mailto:${SITE.email}`} className={linkCls}>
-                {SITE.email}
-              </a>
-            </address>
+            <Logo size={34} variant="onDark" />
+            {SITE.address || SITE.phone || SITE.email ? (
+              <address className="flex flex-col not-italic leading-[1.7]">
+                {SITE.address ? <span>{SITE.address}</span> : null}
+                {SITE.phone ? (
+                  <span>
+                    {SITE.phone.tollFree ? 'Toll free' : 'Phone'}:{' '}
+                    <a href={SITE.phone.href} className={linkCls}>
+                      {SITE.phone.display}
+                    </a>
+                  </span>
+                ) : null}
+                {SITE.email ? (
+                  <a href={`mailto:${SITE.email}`} className={linkCls}>
+                    {SITE.email}
+                  </a>
+                ) : null}
+              </address>
+            ) : (
+              <p className="m-0 leading-[1.7]">
+                Need help?{' '}
+                <Link href="/contact" className={linkCls}>
+                  Request a callback
+                </Link>
+                .
+              </p>
+            )}
           </div>
           <FooterCol title="Products" links={FOOTER_PRODUCTS} />
           <FooterCol
             title="Company"
             links={[
               { href: '/about', label: 'About us' },
+              { href: '/blog', label: 'Blog' },
               { href: '/partner', label: 'Become a partner' },
               { href: '/contact', label: 'Contact' },
             ]}
@@ -61,11 +79,28 @@ export function SiteFooter({ withCta = true }: { withCta?: boolean }) {
         <p className="m-0 border-t border-white/15 pt-6 text-[12.5px] leading-[1.7] text-on-navy-quiet">
           DeepFinServ is a Direct Selling Agent and does not lend. Loans are sanctioned and disbursed by
           RBI-regulated partner banks, NBFCs and housing finance companies at their sole discretion. Rates
-          shown are indicative. Grievance Officer: {SITE.grievanceOfficer},{' '}
-          <a href={`mailto:${SITE.grievanceEmail}`} className="text-on-navy-quiet hover:text-white">
-            {SITE.grievanceEmail}
-          </a>
-          . Complaints not resolved in 30 days can be raised on the{' '}
+          shown are indicative.{' '}
+          {SITE.grievanceOfficer || SITE.grievanceEmail ? (
+            <>
+              Grievance Officer: {SITE.grievanceOfficer}
+              {SITE.grievanceOfficer && SITE.grievanceEmail ? ', ' : ''}
+              {SITE.grievanceEmail ? (
+                <a href={`mailto:${SITE.grievanceEmail}`} className="text-on-navy-quiet hover:text-white">
+                  {SITE.grievanceEmail}
+                </a>
+              ) : null}
+              .{' '}
+            </>
+          ) : (
+            <>
+              To raise a complaint, use our{' '}
+              <Link href="/grievance" className="text-on-navy-quiet hover:text-white">
+                grievance form
+              </Link>
+              .{' '}
+            </>
+          )}
+          Complaints not resolved in 30 days can be raised on the{' '}
           <a
             href="https://cms.rbi.org.in"
             className="text-on-navy-quiet hover:text-white"
@@ -74,7 +109,7 @@ export function SiteFooter({ withCta = true }: { withCta?: boolean }) {
           >
             RBI Complaint Management System
           </a>
-          . © {new Date().getFullYear()} DeepFinServ.
+          . © {new Date().getFullYear()} {SITE.legalName ?? SITE.name}.
         </p>
       </div>
     </footer>
