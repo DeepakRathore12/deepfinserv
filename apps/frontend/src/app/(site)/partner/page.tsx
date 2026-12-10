@@ -8,7 +8,7 @@ import { breadcrumbLd, webPageLd } from '@/lib/seo';
 
 export const revalidate = 60;
 
-const FALLBACK_TITLE = 'Become a DeepFinServ Partner';
+const FALLBACK_TITLE = 'Become a DeepFinCorp Partner';
 const FALLBACK_DESC =
   'Chartered accountants, agents, brokers and dealers: refer loan customers and earn a payout on every disbursal.';
 

@@ -34,7 +34,7 @@ export default function SeoOverview() {
     <>
       <PageHead
         title="SEO dashboard"
-        sub="Landing pages, marketing copy and blogs for DeepFinServ."
+        sub="Landing pages, marketing copy and blogs for DeepFinCorp."
         actions={
           <Link href="/seo/landings/new" className="btn btn-primary">
             Create SEO page

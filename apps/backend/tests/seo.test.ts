@@ -28,7 +28,7 @@ describe('SEO portal and public blogs', () => {
         excerpt: 'How to compare offers',
         body: '## Steps\n\nPublished body',
         status: 'published',
-        metaTitle: 'Personal loan guide | DeepFinServ',
+        metaTitle: 'Personal loan guide | DeepFinCorp',
         metaDescription: 'Compare personal loan offers',
       })
       .expect(200);

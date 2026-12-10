@@ -12,7 +12,7 @@ const TABS = [
 
 const HEADINGS = {
   '/contact': 'How can we help?',
-  '/partner': 'Partner with DeepFinServ',
+  '/partner': 'Partner with DeepFinCorp',
   '/grievance': 'Grievance redressal',
 } as const;
 

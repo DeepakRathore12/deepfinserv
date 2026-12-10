@@ -1,6 +1,6 @@
-# DeepFinServ
+# DeepFinCorp
 
-Lead generation and loan comparison site for DeepFinServ, a Direct Selling Agent. People Get Loans
+Lead generation and loan comparison site for DeepFinCorp, a Direct Selling Agent. People Get Loans
 from partner lenders, verify their mobile, see offers ranked by APR and apply. Staff work the leads in a
 private admin area.
 
@@ -17,13 +17,13 @@ Needs Node 22, pnpm 10 and PostgreSQL 16.
 
 ```bash
 pnpm install
-createdb deepfinserv_dev && createdb dk_test && createdb dk_e2e   # or use docker compose (below)
+createdb deepfincorp_dev && createdb dk_test && createdb dk_e2e   # or use docker compose (below)
 cp apps/backend/.env.example apps/backend/.env  # then fill the three keys:
 node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 pnpm db:check                                    # confirms the local database is reachable (changes nothing)
 pnpm --filter @dk/backend migrate
 pnpm --filter @dk/backend seed --samples        # products + clearly labelled sample lenders
-pnpm --filter @dk/backend staff:create you@deepfinserv.in "Your Name" admin
+pnpm --filter @dk/backend staff:create you@deepfincorp.in "Your Name" admin
 pnpm dev                                         # web on :3000, API on :4000 (proxied at /api/v1)
 ```
 
@@ -35,17 +35,17 @@ Local development uses its own PostgreSQL database on your machine, never a shar
 
 | Purpose                | Database          | Used by                                                        |
 | ---------------------- | ----------------- | -------------------------------------------------------------- |
-| Everyday development   | `deepfinserv_dev` | `pnpm dev`, `migrate`, `seed`, `staff:create`, `db:check`      |
+| Everyday development   | `deepfincorp_dev` | `pnpm dev`, `migrate`, `seed`, `staff:create`, `db:check`      |
 | Unit and API tests     | `dk_test`         | `pnpm -r test` (`TEST_DATABASE_URL`)                           |
 | End-to-end tests       | `dk_e2e`          | `pnpm e2e` (`E2E_DATABASE_URL`)                                |
 | Staging and production | not for local use | the deployed environments, configured on the server (not here) |
 
 Set up once (nothing is created or overwritten for you):
 
-1. Create the databases: `createdb deepfinserv_dev`, `createdb dk_test`, `createdb dk_e2e`.
+1. Create the databases: `createdb deepfincorp_dev`, `createdb dk_test`, `createdb dk_e2e`.
 2. In `apps/backend/.env` (untracked; copy from `apps/backend/.env.example`) set
-   `DATABASE_URL=postgres://localhost:5432/deepfinserv_dev`. If your PostgreSQL requires a login, write
-   `postgres://USER:PASSWORD@localhost:5432/deepfinserv_dev` in your own `.env` only. Never commit it.
+   `DATABASE_URL=postgres://localhost:5432/deepfincorp_dev`. If your PostgreSQL requires a login, write
+   `postgres://USER:PASSWORD@localhost:5432/deepfincorp_dev` in your own `.env` only. Never commit it.
 3. Run `pnpm db:check`, then the `migrate`, `seed --samples` and `staff:create` commands above.
 
 If the `.env` you already have points `DATABASE_URL` at a remote (staging) database, change that line to the local URL
@@ -149,7 +149,7 @@ top of `docker-compose.yml`. The site is on http://localhost:8080.
 
 These are business inputs the code cannot invent. The site shows visible placeholders until they are filled.
 
-1. Lending partners and rate cards: add each lender DeepFinServ has a signed agreement with, and its rate cards with
+1. Lending partners and rate cards: add each lender DeepFinCorp has a signed agreement with, and its rate cards with
    the Key Fact Statement link, in `/admin/lenders` and `/admin/rate-cards`. Sample lenders are hidden in
    production automatically, so with no real cards the offer step shows "no match" and invites a call.
 2. Business details: set the `NEXT_PUBLIC_CONTACT_*`, `NEXT_PUBLIC_LEGAL_ENTITY_NAME`,

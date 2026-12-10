@@ -44,5 +44,5 @@ Create a user: `pnpm --filter @dk/backend staff:create seo@example.com "SEO Mana
 ## Content work that moves rankings
 
 Use the blog for product guides and comparison explainers. Next steps still worth doing: city pages for cities
-DeepFinServ actually serves (with the local office address, not doorway pages), and lender-specific comparison
+DeepFinCorp actually serves (with the local office address, not doorway pages), and lender-specific comparison
 pages once rate cards are real.

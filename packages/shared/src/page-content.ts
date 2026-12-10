@@ -103,23 +103,23 @@ export function buildDefaultPageDocument(path: string): PageDocument {
   if (path === '/') {
     return doc({
       seo: {
-        metaTitle: 'DeepFinServ: Get Loans from Top Banks and NBFCs',
+        metaTitle: 'DeepFinCorp: Get Loans from Top Banks and NBFCs',
         metaDescription:
           'Compare and apply for personal, home, business and other loans from RBI-regulated banks and NBFCs. Free for borrowers.',
       },
       onPage: {
         h1: 'One application. Offers from top banks and NBFCs.',
         intro:
-          'Tell us what you need and see the offers you qualify for in two minutes. A DeepFinServ loan expert then handles the paperwork until the money is in your account.',
+          'Tell us what you need and see the offers you qualify for in two minutes. A DeepFinCorp loan expert then handles the paperwork until the money is in your account.',
       },
       faqs: [
         {
-          q: 'Is DeepFinServ a bank?',
-          a: 'No. DeepFinServ is a loan distributor (DSA). Loans are sanctioned and disbursed by our partner banks and NBFCs under their own credit policies.',
+          q: 'Is DeepFinCorp a bank?',
+          a: 'No. DeepFinCorp is a loan distributor (DSA). Loans are sanctioned and disbursed by our partner banks and NBFCs under their own credit policies.',
         },
         {
-          q: 'Do I pay DeepFinServ any fee?',
-          a: 'No. Our service is free for borrowers. Lenders pay us. Never pay anyone who claims to be from DeepFinServ for an approval.',
+          q: 'Do I pay DeepFinCorp any fee?',
+          a: 'No. Our service is free for borrowers. Lenders pay us. Never pay anyone who claims to be from DeepFinCorp for an approval.',
         },
         {
           q: 'Is my data safe?',
@@ -197,38 +197,38 @@ export function buildDefaultPageDocument(path: string): PageDocument {
 
   const prose: Record<string, { title: string; description: string; body?: string }> = {
     '/about': {
-      title: 'About DeepFinServ',
+      title: 'About DeepFinCorp',
       description:
-        'DeepFinServ is a loan distributor helping borrowers compare and apply for loans from RBI-regulated banks and NBFCs, free of charge.',
+        'DeepFinCorp is a loan distributor helping borrowers compare and apply for loans from RBI-regulated banks and NBFCs, free of charge.',
     },
     '/contact': {
       title: 'Request a Callback from a Loan Expert',
       description:
-        'Ask a DeepFinServ loan expert to call you at a time that suits you. Free, with no obligation.',
+        'Ask a DeepFinCorp loan expert to call you at a time that suits you. Free, with no obligation.',
     },
     '/partner': {
-      title: 'Become a DeepFinServ Partner',
+      title: 'Become a DeepFinCorp Partner',
       description:
         'Chartered accountants, agents, brokers and dealers: refer loan customers and earn a payout on every disbursal.',
     },
     '/grievance': {
       title: 'Grievance Redressal',
       description:
-        'Raise a complaint with DeepFinServ. We acknowledge within 24 hours and aim to resolve within 7 working days.',
+        'Raise a complaint with DeepFinCorp. We acknowledge within 24 hours and aim to resolve within 7 working days.',
     },
     '/lending-partners': {
       title: 'Our Lending Partners',
       description:
-        'The banks, NBFCs and housing finance companies DeepFinServ works with, as required under the RBI Digital Lending Directions, 2025.',
+        'The banks, NBFCs and housing finance companies DeepFinCorp works with, as required under the RBI Digital Lending Directions, 2025.',
     },
     '/privacy': {
       title: 'Privacy Policy',
       description:
-        'How DeepFinServ collects, uses, shares and protects your personal data, and how to withdraw consent.',
+        'How DeepFinCorp collects, uses, shares and protects your personal data, and how to withdraw consent.',
     },
     '/terms': {
       title: 'Terms of Use',
-      description: 'Terms for using the DeepFinServ website and loan comparison service.',
+      description: 'Terms for using the DeepFinCorp website and loan comparison service.',
     },
     '/blog': {
       title: 'Blog',
@@ -240,7 +240,7 @@ export function buildDefaultPageDocument(path: string): PageDocument {
   if (p) {
     return doc({
       seo: { metaTitle: p.title, metaDescription: p.description },
-      onPage: { h1: p.title.replace(' | DeepFinServ', ''), intro: p.description },
+      onPage: { h1: p.title.replace(' | DeepFinCorp', ''), intro: p.description },
       sections: p.body ? { body: p.body } : {},
     });
   }

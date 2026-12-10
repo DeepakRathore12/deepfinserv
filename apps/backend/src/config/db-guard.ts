@@ -67,7 +67,7 @@ const WRITE_COMMANDS = new Set(['migrate', 'seed', 'staff:create']);
 
 export const LOCAL_DB_HELP =
   'Local development only connects to a PostgreSQL database on this machine. Create it with ' +
-  '"createdb deepfinserv_dev", then set DATABASE_URL=postgres://localhost:5432/deepfinserv_dev in apps/backend/.env ' +
+  '"createdb deepfincorp_dev", then set DATABASE_URL=postgres://localhost:5432/deepfincorp_dev in apps/backend/.env ' +
   '(add user:password@ before the host if your PostgreSQL needs a login). See README, "Local database".';
 
 export class UnsafeDatabaseError extends Error {

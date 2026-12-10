@@ -144,7 +144,7 @@ export function CallbackForm() {
       </fieldset>
       <Honeypot register={register('website')} />
       <p className="m-0 text-xs leading-relaxed text-muted">
-        By requesting a callback, you consent to DeepFinServ contacting you about your loan enquiry as
+        By requesting a callback, you consent to DeepFinCorp contacting you about your loan enquiry as
         described in our <Link href="/privacy">Privacy Policy</Link>.
       </p>
       {api.formError ? <FormAlert>{api.formError}</FormAlert> : null}

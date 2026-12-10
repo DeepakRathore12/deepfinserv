@@ -35,7 +35,7 @@ export default function ApplyLayout({ children }: { children: React.ReactNode })
       </main>
       <footer className="bg-navy text-on-navy-quiet">
         <div className="mx-auto max-w-[1180px] px-4 sm:px-6 py-6 text-[12.5px] leading-[1.7]">
-          DeepFinServ is a Direct Selling Agent and does not lend. Loans are sanctioned and disbursed by
+          DeepFinCorp is a Direct Selling Agent and does not lend. Loans are sanctioned and disbursed by
           RBI-regulated partner banks, NBFCs and housing finance companies at their sole discretion.{' '}
           <Link href="/grievance" className="text-white">
             Grievance redressal

@@ -10,7 +10,7 @@ export const revalidate = 60;
 
 const FALLBACK_TITLE = 'Request a Callback from a Loan Expert';
 const FALLBACK_DESC =
-  'Ask a DeepFinServ loan expert to call you at a time that suits you. Free, with no obligation.';
+  'Ask a DeepFinCorp loan expert to call you at a time that suits you. Free, with no obligation.';
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getPageContent('/contact');

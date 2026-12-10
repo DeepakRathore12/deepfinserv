@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 @import './motion.css';
 
-/* Design tokens taken from the DeepFinServ design canvas. */
+/* Design tokens taken from the DeepFinCorp design canvas. */
 @theme {
   --color-ink: #121633;
   --color-muted: #545a75;

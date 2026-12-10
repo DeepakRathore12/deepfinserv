@@ -105,7 +105,7 @@ export default function Lenders() {
     <>
       <PageHead
         title="Lenders"
-        sub="These appear on the public Lending partners page. Only add lenders DeepFinServ has a signed agreement with."
+        sub="These appear on the public Lending partners page. Only add lenders DeepFinCorp has a signed agreement with."
       />
       {error && <p className="field-error">{error}</p>}
       {!data && !error && <Loading />}

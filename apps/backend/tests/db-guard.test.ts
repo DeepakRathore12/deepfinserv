@@ -124,7 +124,7 @@ describe('isWorkstationRun', () => {
 describe('assertWorkstationDatabaseSafety', () => {
   const TS = ['node', '/repo/apps/backend/src/server.ts'];
   const OPT = [...TS, '--allow-remote-staging-db'];
-  const local = 'postgres://localhost:5432/deepfinserv_dev';
+  const local = 'postgres://localhost:5432/deepfincorp_dev';
   const staging = `postgres://u:${SECRET}@stag-db.example.invalid:5432/app_staging`;
   const optIn = { DEV_REMOTE_DB_HOST: 'stag-db.example.invalid', DEV_REMOTE_DB_ACK: STAGING_ACK };
   const dev = (url: string) => ({ NODE_ENV: 'development', DATABASE_URL: url });
@@ -154,10 +154,10 @@ describe('assertWorkstationDatabaseSafety', () => {
     ['remote host', dev(`postgres://u:${SECRET}@db.example.invalid:5432/dk_finance`)],
     ['remote staging host without opt-in', dev(staging)],
     ['production-like host', dev(`postgres://u:${SECRET}@prod-db.example.invalid/dk_finance`)],
-    ['multi-host list', dev(`postgres://u:${SECRET}@localhost,db.example.invalid/deepfinserv_dev`)],
-    ['host override', dev(`postgres://u:${SECRET}@localhost/deepfinserv_dev?host=db.example.invalid`)],
-    ['local host, production database name', dev(`postgres://u:${SECRET}@localhost/deepfinserv_production`)],
-    ['local host, staging database name', dev(`postgres://u:${SECRET}@localhost/deepfinserv_staging`)],
+    ['multi-host list', dev(`postgres://u:${SECRET}@localhost,db.example.invalid/deepfincorp_dev`)],
+    ['host override', dev(`postgres://u:${SECRET}@localhost/deepfincorp_dev?host=db.example.invalid`)],
+    ['local host, production database name', dev(`postgres://u:${SECRET}@localhost/deepfincorp_production`)],
+    ['local host, staging database name', dev(`postgres://u:${SECRET}@localhost/deepfincorp_staging`)],
     ['missing URL', { NODE_ENV: 'development', DATABASE_URL: undefined }],
   ])('refuses %s', (_n, cfg) => {
     expect(() => assertWorkstationDatabaseSafety(cfg, TS, {})).toThrow(UnsafeDatabaseError);
@@ -220,7 +220,7 @@ describe('assertWorkstationDatabaseSafety', () => {
     for (const [cfg, argv, procEnv] of [
       [dev(staging), TS, {}],
       [dev(staging), OPT, { DEV_REMOTE_DB_HOST: 'wrong.example.invalid' }],
-      [dev(`postgres://admin:${SECRET}@localhost/deepfinserv_production`), TS, {}],
+      [dev(`postgres://admin:${SECRET}@localhost/deepfincorp_production`), TS, {}],
     ] as const) {
       try {
         assertWorkstationDatabaseSafety(cfg, argv, procEnv);
@@ -229,7 +229,7 @@ describe('assertWorkstationDatabaseSafety', () => {
         expect(e).toBeInstanceOf(UnsafeDatabaseError);
         expect((e as Error).message).not.toContain(SECRET);
         expect((e as Error).message).not.toContain('admin');
-        expect((e as Error).message).toContain('deepfinserv_dev');
+        expect((e as Error).message).toContain('deepfincorp_dev');
       }
     }
     const banner = remoteStagingBanner(describeDatabaseTarget(staging));
@@ -240,7 +240,7 @@ describe('assertWorkstationDatabaseSafety', () => {
 
 describe('assertDisposableLocalDatabase', () => {
   it.each([
-    ['postgres://localhost:5432/deepfinserv_dev'],
+    ['postgres://localhost:5432/deepfincorp_dev'],
     ['postgres://u:p@127.0.0.1/dk_test'],
     ['postgres://u:p@localhost/dk_e2e'],
   ])('allows destructive operations on %s', (url) => {
@@ -252,7 +252,7 @@ describe('assertDisposableLocalDatabase', () => {
     ['staging host', `postgres://u:${SECRET}@stag-db.example.invalid/app_staging`],
     ['production-like', `postgres://u:${SECRET}@prod-db.example.invalid/app_prod`],
     ['local, name without a disposable suffix', `postgres://u:${SECRET}@localhost/dk_finance`],
-    ['local, production name', `postgres://u:${SECRET}@localhost/deepfinserv_production`],
+    ['local, production name', `postgres://u:${SECRET}@localhost/deepfincorp_production`],
     ['host override', `postgres://u:${SECRET}@localhost/app_dev?host=db.example.invalid`],
     ['empty', ''],
   ])('refuses destructive operations on %s', (_n, url) => {
@@ -276,10 +276,10 @@ describe('assertDisposableLocalDatabase', () => {
 });
 
 describe('connection error explanations', () => {
-  const target = { host: 'localhost', port: '5432', database: 'deepfinserv_dev' };
+  const target = { host: 'localhost', port: '5432', database: 'deepfincorp_dev' };
   it('explains the common failures without echoing driver messages', () => {
     expect(explainConnectionError({ code: 'ECONNREFUSED' }, target)).toContain('Start your local PostgreSQL');
-    expect(explainConnectionError({ code: '3D000' }, target)).toContain('createdb deepfinserv_dev');
+    expect(explainConnectionError({ code: '3D000' }, target)).toContain('createdb deepfincorp_dev');
     expect(
       explainConnectionError({ code: '28P01', message: `password authentication failed ${SECRET}` }, target),
     ).not.toContain(SECRET);

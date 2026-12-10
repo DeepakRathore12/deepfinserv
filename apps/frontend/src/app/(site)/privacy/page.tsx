@@ -9,7 +9,7 @@ import { SITE } from '@/lib/site';
 export const revalidate = 60;
 
 const FALLBACK_DESC =
-  'How DeepFinServ collects, uses, shares and protects your personal data, and how to withdraw consent.';
+  'How DeepFinCorp collects, uses, shares and protects your personal data, and how to withdraw consent.';
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getPageContent('/privacy');

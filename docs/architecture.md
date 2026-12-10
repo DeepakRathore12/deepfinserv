@@ -38,7 +38,7 @@ under 25% of the amount asked are dropped. "Best match" is the lowest APR among 
 Every offer carries a plain reason. There is no paid placement and no hidden weighting, which is what the
 RBI Digital Lending Directions expect of an aggregator.
 
-Offers are computed once per lead and frozen in `offer_snapshots`, so DeepFinServ can show what a person was offered
+Offers are computed once per lead and frozen in `offer_snapshots`, so DeepFinCorp can show what a person was offered
 even after a rate card changes.
 
 ## Flows

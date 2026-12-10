@@ -11,7 +11,7 @@ import { SITE } from '@/lib/site';
 export const revalidate = 60;
 
 const FALLBACK_DESC =
-  'The banks, NBFCs and housing finance companies DeepFinServ works with, as required under the RBI Digital Lending Directions, 2025.';
+  'The banks, NBFCs and housing finance companies DeepFinCorp works with, as required under the RBI Digital Lending Directions, 2025.';
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getPageContent('/lending-partners');
@@ -53,7 +53,7 @@ export default async function LendingPartnersPage() {
   return (
     <ProsePage title={title} intro={intro} path="/lending-partners">
       <p>
-        DeepFinServ acts as a Lending Service Provider for the regulated entities below. Each lender decides
+        DeepFinCorp acts as a Lending Service Provider for the regulated entities below. Each lender decides
         on your loan under its own credit policy and issues a Key Fact Statement before you sign.
       </p>
       {lenders && lenders.length ? (

@@ -303,7 +303,7 @@ export function ApplyFlow() {
             </li>
             <li className="flex items-center gap-2.5">
               <MinusCircle aria-hidden size={18} className="flex-none text-green" />
-              DeepFinServ never charges you a fee. Ever.
+              DeepFinCorp never charges you a fee. Ever.
             </li>
           </ul>
         </aside>

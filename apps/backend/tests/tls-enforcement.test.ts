@@ -185,7 +185,7 @@ describe('assertSecureDatabaseTls', () => {
 
   it('does not touch other settings of NODE_TLS_REJECT_UNAUTHORIZED, or runs with TLS off on a local database', () => {
     const local = assertWorkstationDatabaseSafety(
-      { NODE_ENV: 'development', DATABASE_URL: 'postgres://dk:dk@localhost:5432/deepfinserv_dev' },
+      { NODE_ENV: 'development', DATABASE_URL: 'postgres://dk:dk@localhost:5432/deepfincorp_dev' },
       TS,
       {},
     );
@@ -197,7 +197,7 @@ describe('assertSecureDatabaseTls', () => {
     ).not.toThrow();
     expect(() =>
       assertSecureDatabaseTls(
-        { DATABASE_URL: 'postgres://dk:dk@localhost:5432/deepfinserv_dev', DATABASE_SSL: 'false' },
+        { DATABASE_URL: 'postgres://dk:dk@localhost:5432/deepfincorp_dev', DATABASE_SSL: 'false' },
         local,
         TS,
         { NODE_TLS_REJECT_UNAUTHORIZED: '0' },
@@ -283,7 +283,7 @@ describe('assertSecureDatabaseTls', () => {
 
 describe('explainConnectionError', () => {
   const remote = describeDatabaseTarget(base);
-  const local = describeDatabaseTarget('postgres://dk:dk@127.0.0.1:5432/deepfinserv_dev');
+  const local = describeDatabaseTarget('postgres://dk:dk@127.0.0.1:5432/deepfincorp_dev');
   const withSecrets = (code: string) => ({ code, message: `failed for ${HOST} with ${SECRET}` });
 
   it.each([
@@ -338,10 +338,10 @@ describe('explainConnectionError', () => {
 
   it('keeps the local messages (a local address is not sensitive)', () => {
     expect(explainConnectionError({ code: 'ECONNREFUSED' }, local)).toContain(
-      'Cannot reach PostgreSQL at 127.0.0.1:5432/deepfinserv_dev. Start your local PostgreSQL server',
+      'Cannot reach PostgreSQL at 127.0.0.1:5432/deepfincorp_dev. Start your local PostgreSQL server',
     );
     expect(explainConnectionError({ code: 'ETIMEDOUT' }, local)).toContain('127.0.0.1:5432');
-    expect(explainConnectionError({ code: '3D000' }, local)).toContain('createdb deepfinserv_dev');
+    expect(explainConnectionError({ code: '3D000' }, local)).toContain('createdb deepfincorp_dev');
   });
 
   it('never exposes host, port, user or password for any code on a remote target', () => {

@@ -37,11 +37,11 @@ export function Logo({
     <Link
       href={href}
       className={`inline-flex shrink-0 items-center no-underline ${className}`.trim()}
-      aria-label="DeepFinServ home"
+      aria-label="DeepFinCorp home"
     >
       <Image
         src={asset}
-        alt="DeepFinServ"
+        alt="DeepFinCorp"
         width={width}
         height={size}
         priority

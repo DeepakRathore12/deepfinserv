@@ -86,7 +86,7 @@ export async function PartnerBanks() {
           </ul>
         )}
         <p className="m-0 text-[13px] text-muted">
-          DeepFinServ is a loan distributor, not a lender. Each partner decides on your loan under its own
+          DeepFinCorp is a loan distributor, not a lender. Each partner decides on your loan under its own
           policy.
         </p>
       </div>

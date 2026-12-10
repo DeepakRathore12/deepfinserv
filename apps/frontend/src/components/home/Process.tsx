@@ -6,7 +6,7 @@ const STEPS = [
     d: 'Share a few details. We check what you qualify for without touching your score.',
   },
   { t: 'Compare offers', d: 'See rates, EMIs and fees from matching lenders side by side.' },
-  { t: 'Apply with an expert', d: 'A DeepFinServ loan expert collects documents and files with the lender.' },
+  { t: 'Apply with an expert', d: 'A DeepFinCorp loan expert collects documents and files with the lender.' },
   { t: 'Get disbursed', d: 'Money in your account. We stay on it until it lands.' },
 ];
 

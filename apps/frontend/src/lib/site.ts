@@ -120,10 +120,10 @@ const contact = parseContact({
 
 export const SITE = {
   /** Brand name as already used across the site. */
-  name: 'DeepFinServ',
+  name: 'DeepFinCorp',
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000').replace(/\/$/, ''),
   description:
-    'Compare loan offers from banks and NBFCs with one application. Free help from a DeepFinServ loan expert until disbursal.',
+    'Compare loan offers from banks and NBFCs with one application. Free help from a DeepFinCorp loan expert until disbursal.',
   ...contact,
 } as const;
 

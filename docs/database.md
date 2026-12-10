@@ -9,7 +9,7 @@ pnpm --filter @dk/backend migrate | migrate:rollback | migrate:status | seed [--
 pnpm db:check    # read-only connectivity check; prints host:port/database, never the password
 ```
 
-Local development uses `deepfinserv_dev` on your machine, tests use `dk_test` and end-to-end tests use `dk_e2e`
+Local development uses `deepfincorp_dev` on your machine, tests use `dk_test` and end-to-end tests use `dk_e2e`
 (see the README, "Local database"). The development tools refuse remote hosts and staging or production names, and
 `migrate:rollback` only runs against a local database named `*_dev`, `*_test` or `*_e2e`.
 

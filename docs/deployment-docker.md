@@ -1,4 +1,4 @@
-# Deploying DeepFinServ on EC2 with Docker
+# Deploying DeepFinCorp on EC2 with Docker
 
 One server, four or five containers: **api**, **web** (Next.js), **nginx** (the only thing exposed to the internet), **certbot** (free HTTPS certificates, renewed automatically) and, optionally, **db** (Postgres 16 in Docker). The database can instead be **AWS RDS** (recommended): see "Database" in step 4.
 
@@ -13,8 +13,8 @@ Only nginx publishes ports. The API and web are reachable only inside the Docker
 
 You need:
 
-- An AWS account and a domain (`deepfinserv.in`) whose DNS you can edit.
-- The code on GitHub: `https://github.com/DeepakRathore12/deepfinserv` (private repos need a deploy key or a personal access token).
+- An AWS account and a domain (`deepfincorp.in`) whose DNS you can edit.
+- The code on GitHub: `https://github.com/DeepakRathore12/deepfincorp` (private repos need a deploy key or a personal access token).
 - For real customers: an approved MSG91 account (auth key, template id, sender id, DLT entity id). Without it, use the demo mode in step 4.
 
 ## 1. Create the EC2 instance
@@ -72,8 +72,8 @@ echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 ## 3. Get the code
 
 ```bash
-git clone https://github.com/DeepakRathore12/deepfinserv.git
-cd deepfinserv
+git clone https://github.com/DeepakRathore12/deepfincorp.git
+cd deepfincorp
 cp .env.example .env
 nano .env
 ```
@@ -118,9 +118,9 @@ openssl rand -base64 32   # run three times: DATA_ENCRYPTION_KEY, HASH_PEPPER, T
 
 ```
 COMPOSE_FILE=docker-compose.prod.yml
-DOMAIN=deepfinserv.in
+DOMAIN=deepfincorp.in
 LETSENCRYPT_EMAIL=you@example.com
-SITE_URL=https://deepfinserv.in
+SITE_URL=https://deepfincorp.in
 NGINX_CONF=prod-https
 COOKIE_SECURE=true
 ALLOW_INDEXING=false          # set true on launch day, then rebuild web (step 8)
@@ -177,8 +177,8 @@ Build `api` and `web` one at a time, as shown above. Building both together can 
    - Add **A** `www` -> the same Elastic IP, TTL 600 seconds.
    - Do not add AAAA (IPv6) records.
 
-   The Elastic IP must be attached to the instance, and ports 80 and 443 open in its security group. Wait until both names return that IP (usually 5 to 30 minutes): `nslookup deepfinserv.in` and `nslookup www.deepfinserv.in`, or check at https://dnschecker.org. Do not run `init-ssl.sh` before that, or Let's Encrypt fails.
-   Then set in `.env`: `DOMAIN=deepfinserv.in`, `LETSENCRYPT_EMAIL=<your email>`, `SITE_URL=https://deepfinserv.in`, `NGINX_CONF=prod-https`, `COOKIE_SECURE=true`, and rebuild `web` (`SITE_URL` is baked in): `docker compose build web && docker compose up -d`.
+   The Elastic IP must be attached to the instance, and ports 80 and 443 open in its security group. Wait until both names return that IP (usually 5 to 30 minutes): `nslookup deepfincorp.in` and `nslookup www.deepfincorp.in`, or check at https://dnschecker.org. Do not run `init-ssl.sh` before that, or Let's Encrypt fails.
+   Then set in `.env`: `DOMAIN=deepfincorp.in`, `LETSENCRYPT_EMAIL=<your email>`, `SITE_URL=https://deepfincorp.in`, `NGINX_CONF=prod-https`, `COOKIE_SECURE=true`, and rebuild `web` (`SITE_URL` is baked in): `docker compose build web && docker compose up -d`.
 
 2. Run:
 
@@ -188,7 +188,7 @@ Build `api` and `web` one at a time, as shown above. Building both together can 
 
    To rehearse without hitting Let's Encrypt rate limits, run `STAGING=1 bash infra/scripts/init-ssl.sh` first (browsers will show a warning), then `FORCE=1 bash infra/scripts/init-ssl.sh` for the real one.
 
-3. Open `https://deepfinserv.in`. `www.deepfinserv.in` redirects to it. Certificates renew automatically and nginx reloads every 6 hours to pick them up.
+3. Open `https://deepfincorp.in`. `www.deepfincorp.in` redirects to it. Certificates renew automatically and nginx reloads every 6 hours to pick them up.
 
 For a plain-HTTP-only setup (`NGINX_CONF=prod-http`), skip this step and run `docker compose up -d nginx`.
 
@@ -196,7 +196,7 @@ For a plain-HTTP-only setup (`NGINX_CONF=prod-http`), skip this step and run `do
 
 ```bash
 docker compose ps                       # all "healthy" / "running"
-curl -s https://deepfinserv.in/api/v1/health
+curl -s https://deepfincorp.in/api/v1/health
 docker compose logs -f api              # Ctrl+C to leave
 ```
 
@@ -207,7 +207,7 @@ Note: the web image is built without access to the API, so pages are first gener
 ## 8. Updating the site
 
 ```bash
-cd ~/deepfinserv
+cd ~/deepfincorp
 bash infra/scripts/backup-db.sh                    # always take a backup first
 git pull
 docker compose build api
@@ -228,7 +228,7 @@ With **RDS**, use RDS automated backups and snapshots (step 4); the rest of this
 bash infra/scripts/backup-db.sh        # writes ./backups/dk-<timestamp>.sql.gz, keeps the newest 14
 crontab -e
 # every night at 02:30:
-30 2 * * * cd /home/ec2-user/deepfinserv && bash infra/scripts/backup-db.sh >> backups/cron.log 2>&1
+30 2 * * * cd /home/ec2-user/deepfincorp && bash infra/scripts/backup-db.sh >> backups/cron.log 2>&1
 ```
 
 Copy backups off the server too (an S3 bucket via `aws s3 sync ./backups s3://your-bucket/backups`, or EBS snapshots of the volume). Restore:

@@ -12,7 +12,7 @@ export function Hero({ content }: { content?: PageDocument }) {
   const h1 = content?.onPage.h1 || 'One application. Offers from top banks and NBFCs.';
   const intro =
     content?.onPage.intro ||
-    'Tell us what you need and see the offers you qualify for in two minutes. A DeepFinServ loan expert then handles the paperwork until the money is in your account.';
+    'Tell us what you need and see the offers you qualify for in two minutes. A DeepFinCorp loan expert then handles the paperwork until the money is in your account.';
   const eyebrow = content?.sections.heroEyebrow || 'Free credit report with every application';
   const stats = [
     {

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'SEO | DeepFinServ',
+  title: 'SEO | DeepFinCorp',
   robots: { index: false, follow: false },
 };
 

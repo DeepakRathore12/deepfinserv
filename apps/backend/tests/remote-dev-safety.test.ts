@@ -22,7 +22,7 @@ import {
 const SECRET = 'S3cr3t-pa55';
 const STAGING_HOST = 'ss-stag-db.example.invalid';
 const staging = `postgres://admin:${SECRET}@${STAGING_HOST}:5432/app_data`;
-const local = 'postgres://localhost:5432/deepfinserv_dev';
+const local = 'postgres://localhost:5432/deepfincorp_dev';
 const DIST_CLI = ['node', '/srv/app/dist/database/cli.js', 'migrate'];
 const DIST_SERVER = ['node', '/srv/app/dist/server.js'];
 const optIn = { DEV_REMOTE_DB_HOST: STAGING_HOST, DEV_REMOTE_DB_ACK: STAGING_ACK };
@@ -108,7 +108,7 @@ describe('write commands (migrate, seed, staff:create)', () => {
   const localRun: WorkstationGuardResult = {
     applies: true,
     remote: false,
-    target: { host: 'localhost', port: '5432', database: 'deepfinserv_dev' },
+    target: { host: 'localhost', port: '5432', database: 'deepfincorp_dev' },
   };
   const notWorkstation: WorkstationGuardResult = { applies: false };
 

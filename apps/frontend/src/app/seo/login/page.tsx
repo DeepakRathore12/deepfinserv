@@ -43,7 +43,7 @@ export default function SeoLogin() {
       >
         <Logo size={36} />
         <h1 className="h-display mt-6 text-2xl text-ink">SEO sign in</h1>
-        <p className="mt-1 text-sm text-muted">Manage blogs and page SEO for DeepFinServ.</p>
+        <p className="mt-1 text-sm text-muted">Manage blogs and page SEO for DeepFinCorp.</p>
         <label className="field-label mt-6 block" htmlFor="email">
           Work email
         </label>

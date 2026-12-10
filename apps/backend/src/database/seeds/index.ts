@@ -10,7 +10,7 @@ export async function seedProducts(knex: Knex): Promise<number> {
 
 /**
  * Development-only placeholder lenders so the offer flow can be exercised end to end.
- * They are named "Sample lender" on purpose: DeepFinServ must load its real lending partners and their
+ * They are named "Sample lender" on purpose: DeepFinCorp must load its real lending partners and their
  * signed rate cards through the admin area before launch. The API hides sample rows in production.
  */
 const SAMPLE_LENDERS = [

@@ -15,7 +15,7 @@ const jakarta = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: 'DeepFinServ: Get Loans from Top Banks and NBFCs', template: '%s | DeepFinServ' },
+  title: { default: 'DeepFinCorp: Get Loans from Top Banks and NBFCs', template: '%s | DeepFinCorp' },
   description: SITE.description,
   applicationName: SITE.name,
   openGraph: {

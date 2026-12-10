@@ -77,7 +77,7 @@ export function SiteFooter({ withCta = true }: { withCta?: boolean }) {
           />
         </div>
         <p className="m-0 border-t border-white/15 pt-6 text-[12.5px] leading-[1.7] text-on-navy-quiet">
-          DeepFinServ is a Direct Selling Agent and does not lend. Loans are sanctioned and disbursed by
+          DeepFinCorp is a Direct Selling Agent and does not lend. Loans are sanctioned and disbursed by
           RBI-regulated partner banks, NBFCs and housing finance companies at their sole discretion. Rates
           shown are indicative.{' '}
           {SITE.grievanceOfficer || SITE.grievanceEmail ? (

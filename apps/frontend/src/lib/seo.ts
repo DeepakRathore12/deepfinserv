@@ -24,7 +24,7 @@ export function pageMetadata({
   ogDescription,
   ogImage,
 }: PageMetaInput): Metadata {
-  const cleanTitle = title.replace(/\s*\|\s*DeepFinServ$/i, '').trim() || title;
+  const cleanTitle = title.replace(/\s*\|\s*DeepFinCorp$/i, '').trim() || title;
   const url = `${SITE.url}${path}`;
   const socialImage = ogImage || `${SITE.url}/og-image.png`;
   return {

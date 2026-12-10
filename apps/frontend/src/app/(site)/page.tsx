@@ -21,7 +21,7 @@ export const revalidate = 60;
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getPageContent('/');
   const base = await resolvePageMetadata({
-    title: content.seo.metaTitle || 'DeepFinServ: Get Loans from Top Banks and NBFCs',
+    title: content.seo.metaTitle || 'DeepFinCorp: Get Loans from Top Banks and NBFCs',
     description: content.seo.metaDescription || SITE.description,
     path: '/',
     noindex: content.seo.noindex,
@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const title =
     typeof base.title === 'string'
       ? base.title
-      : content.seo.metaTitle || 'DeepFinServ: Get Loans from Top Banks and NBFCs';
+      : content.seo.metaTitle || 'DeepFinCorp: Get Loans from Top Banks and NBFCs';
   return { ...base, title: { absolute: title } };
 }
 
@@ -42,7 +42,7 @@ export default async function HomePage() {
         data={[
           organizationLd(),
           websiteLd(),
-          webPageLd(content.onPage.h1 || 'DeepFinServ', '/', description),
+          webPageLd(content.onPage.h1 || 'DeepFinCorp', '/', description),
         ]}
       />
       <Hero content={content} />

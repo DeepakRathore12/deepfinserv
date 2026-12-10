@@ -1,7 +1,7 @@
 # Production stack for one Docker host (an EC2 instance): Postgres, API, web, Nginx and certbot.
 # Setup and day-to-day commands are in docs/deployment-docker.md. All settings come from .env (copy .env.example).
 # Only Nginx is exposed to the internet; the database, API and web containers are reachable only inside Docker.
-name: deepfinserv
+name: deepfincorp
 
 x-logging: &logging
   driver: json-file
@@ -30,7 +30,7 @@ services:
     build:
       context: .
       dockerfile: infra/docker/backend.Dockerfile
-    image: deepfinserv-api:latest
+    image: deepfincorp-api:latest
     restart: unless-stopped
     init: true
     environment:
@@ -74,7 +74,7 @@ services:
         NEXT_PUBLIC_GRIEVANCE_OFFICER_NAME: ${NEXT_PUBLIC_GRIEVANCE_OFFICER_NAME:-}
         NEXT_PUBLIC_GRIEVANCE_EMAIL: ${NEXT_PUBLIC_GRIEVANCE_EMAIL:-}
         API_INTERNAL_URL: http://api:4000/api/v1
-    image: deepfinserv-web:latest
+    image: deepfincorp-web:latest
     restart: unless-stopped
     init: true
     environment:

@@ -35,7 +35,7 @@ export default function AdminLogin() {
       >
         <Logo size={36} />
         <h1 className="h-display mt-6 text-2xl text-ink">Staff sign in</h1>
-        <p className="mt-1 text-sm text-muted">For DeepFinServ team members only.</p>
+        <p className="mt-1 text-sm text-muted">For DeepFinCorp team members only.</p>
         <label className="field-label mt-6 block" htmlFor="email">
           Work email
         </label>

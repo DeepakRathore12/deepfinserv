@@ -50,7 +50,7 @@ function ossl(args: string[]) {
 function makeCa(name: string) {
   writeFileSync(
     file(`${name}.cnf`),
-    '[req]\ndistinguished_name=dn\nprompt=no\nx509_extensions=ext\n[dn]\nCN=DeepFinserv test CA ' +
+    '[req]\ndistinguished_name=dn\nprompt=no\nx509_extensions=ext\n[dn]\nCN=DeepFinCorp test CA ' +
       `${name}\n[ext]\nbasicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign,cRLSign\n`,
   );
   ossl([

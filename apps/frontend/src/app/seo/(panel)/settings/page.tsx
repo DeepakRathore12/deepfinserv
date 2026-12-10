@@ -6,7 +6,7 @@ import { SITE } from '@/lib/site';
 export default function SeoSettingsPage() {
   return (
     <>
-      <PageHead title="SEO settings" sub="Site-level SEO configuration for DeepFinServ." />
+      <PageHead title="SEO settings" sub="Site-level SEO configuration for DeepFinCorp." />
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel>
           <h2 className="m-0 text-base font-bold">Public site</h2>

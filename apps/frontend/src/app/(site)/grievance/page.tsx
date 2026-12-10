@@ -10,7 +10,7 @@ export const revalidate = 60;
 
 const FALLBACK_TITLE = 'Grievance Redressal';
 const FALLBACK_DESC =
-  'Raise a complaint with DeepFinServ. We acknowledge within 24 hours and aim to resolve within 7 working days.';
+  'Raise a complaint with DeepFinCorp. We acknowledge within 24 hours and aim to resolve within 7 working days.';
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getPageContent('/grievance');

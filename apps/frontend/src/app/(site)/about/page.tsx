@@ -8,12 +8,12 @@ import { resolvePageMetadata } from '@/lib/page-seo';
 export const revalidate = 60;
 
 const FALLBACK_DESC =
-  'DeepFinServ is a loan distributor helping borrowers compare and apply for loans from RBI-regulated banks and NBFCs, free of charge.';
+  'DeepFinCorp is a loan distributor helping borrowers compare and apply for loans from RBI-regulated banks and NBFCs, free of charge.';
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getPageContent('/about');
   return resolvePageMetadata({
-    title: content.seo.metaTitle || 'About DeepFinServ',
+    title: content.seo.metaTitle || 'About DeepFinCorp',
     description: content.seo.metaDescription || FALLBACK_DESC,
     path: '/about',
     noindex: content.seo.noindex,
@@ -22,15 +22,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AboutPage() {
   const content = await getPageContent('/about');
-  const title = content.onPage.h1 || 'About DeepFinServ';
+  const title = content.onPage.h1 || 'About DeepFinCorp';
   const intro = content.onPage.intro || FALLBACK_DESC;
   const bodyHtml = content.sections.body ? markdownToHtml(content.sections.body) : undefined;
   return (
     <ProsePage title={title} intro={intro} path="/about" bodyHtml={bodyHtml}>
       <h2>What we do</h2>
       <p>
-        DeepFinServ is a Direct Selling Agent (DSA). We help you compare and apply for loans and credit cards
-        from banks, NBFCs and housing finance companies, then a DeepFinServ loan expert takes your application
+        DeepFinCorp is a Direct Selling Agent (DSA). We help you compare and apply for loans and credit cards
+        from banks, NBFCs and housing finance companies, then a DeepFinCorp loan expert takes your application
         to the lender and follows it up until disbursal.
       </p>
       <h2>How we are paid</h2>

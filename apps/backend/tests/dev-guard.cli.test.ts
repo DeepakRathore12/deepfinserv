@@ -44,7 +44,7 @@ describe('local development entry points', () => {
   it('development with no database configured fails with the local setup instructions', () => {
     const r = run(CHECK, { NODE_ENV: 'development' });
     expect(r.code).not.toBe(0);
-    expect(r.output).toContain('deepfinserv_dev');
+    expect(r.output).toContain('deepfincorp_dev');
     expect(r.output).toContain('No database is ever chosen for you');
   });
 
@@ -55,12 +55,12 @@ describe('local development entry points', () => {
     });
     expect(r.code).not.toBe(0);
     expect(r.output).toContain('refusing to use remote database host');
-    expect(r.output).toContain('createdb deepfinserv_dev');
+    expect(r.output).toContain('createdb deepfincorp_dev');
     expect(r.output).not.toContain('admin');
   });
 
   it('refuses a production-like URL, with or without the full staging opt-in', () => {
-    const url = `postgres://admin:${SECRET}@prod-db.example.invalid:5432/deepfinserv_production`;
+    const url = `postgres://admin:${SECRET}@prod-db.example.invalid:5432/deepfincorp_production`;
     const plain = run(CHECK, { NODE_ENV: 'development', DATABASE_URL: url });
     expect(plain.code).not.toBe(0);
     const withOptIn = run(
@@ -80,13 +80,13 @@ describe('local development entry points', () => {
   it('refuses a connection-string host override and a multi-host list', () => {
     const override = run(CHECK, {
       NODE_ENV: 'development',
-      DATABASE_URL: `postgres://admin:${SECRET}@localhost/deepfinserv_dev?host=db.example.invalid`,
+      DATABASE_URL: `postgres://admin:${SECRET}@localhost/deepfincorp_dev?host=db.example.invalid`,
     });
     expect(override.code).not.toBe(0);
     expect(override.output).toContain('query parameter');
     const multi = run(CHECK, {
       NODE_ENV: 'development',
-      DATABASE_URL: `postgres://admin:${SECRET}@localhost,db.example.invalid/deepfinserv_dev`,
+      DATABASE_URL: `postgres://admin:${SECRET}@localhost,db.example.invalid/deepfincorp_dev`,
     });
     expect(multi.code).not.toBe(0);
     expect(multi.output).toContain('multi-host');
@@ -95,10 +95,10 @@ describe('local development entry points', () => {
   it('reports an unreachable local database clearly and does not fall back to anything', () => {
     const r = run(CHECK, {
       NODE_ENV: 'development',
-      DATABASE_URL: 'postgres://dk:dk@127.0.0.1:1/deepfinserv_dev',
+      DATABASE_URL: 'postgres://dk:dk@127.0.0.1:1/deepfincorp_dev',
     });
     expect(r.code).not.toBe(0);
-    expect(r.output).toContain('Cannot reach PostgreSQL at 127.0.0.1:1/deepfinserv_dev');
+    expect(r.output).toContain('Cannot reach PostgreSQL at 127.0.0.1:1/deepfincorp_dev');
   });
 
   it('connects to a local database when it is available', () => {
@@ -212,7 +212,7 @@ describe('write commands against a remote database', () => {
   });
 
   it('migrate, seed and staff:create cannot run in a read-only session', () => {
-    const local = { NODE_ENV: 'development', DATABASE_URL: 'postgres://dk:dk@127.0.0.1:1/deepfinserv_dev' };
+    const local = { NODE_ENV: 'development', DATABASE_URL: 'postgres://dk:dk@127.0.0.1:1/deepfincorp_dev' };
     for (const [script, args] of [
       ['src/database/cli.ts', ['migrate']],
       ['src/database/cli.ts', ['seed']],
@@ -272,7 +272,7 @@ describe('remote staging TLS enforcement (real entry points, fake host)', () => 
     expect(remote.output).toContain('NODE_TLS_REJECT_UNAUTHORIZED=0');
     const local = run(CHECK, {
       NODE_ENV: 'development',
-      DATABASE_URL: 'postgres://dk:dk@127.0.0.1:1/deepfinserv_dev',
+      DATABASE_URL: 'postgres://dk:dk@127.0.0.1:1/deepfincorp_dev',
       DATABASE_SSL: 'true',
       NODE_TLS_REJECT_UNAUTHORIZED: '0',
     });

@@ -60,7 +60,7 @@ const commonFees = (processing: string, rate: string): KV[] => [
   { k: 'Processing fee', v: processing },
   { k: 'Prepayment charges', v: 'Up to 4% of amount prepaid' },
   { k: 'Late payment charges', v: 'Up to 2% a month on overdue' },
-  { k: 'DeepFinServ service fee', v: '₹0' },
+  { k: 'DeepFinCorp service fee', v: '₹0' },
 ];
 
 export const PRODUCTS: Record<ProductSlug, Product> = {
@@ -228,7 +228,7 @@ export const PRODUCTS: Record<ProductSlug, Product> = {
     meta: {
       title: 'Business Loan for MSMEs: Compare Unsecured Offers',
       description:
-        'Unsecured business loans up to ₹50 lakh for MSMEs and self-employed professionals. Compare lenders and apply with a DeepFinServ loan expert.',
+        'Unsecured business loans up to ₹50 lakh for MSMEs and self-employed professionals. Compare lenders and apply with a DeepFinCorp loan expert.',
     },
   },
   'loan-against-property': {
@@ -532,7 +532,7 @@ export const PRODUCTS: Record<ProductSlug, Product> = {
       { k: 'Annual fee', v: 'Often waived on spends' },
       { k: 'Interest on unpaid dues', v: 'Up to 3.75% a month' },
       { k: 'Cash withdrawal fee', v: '2.5% of amount' },
-      { k: 'DeepFinServ service fee', v: '₹0' },
+      { k: 'DeepFinCorp service fee', v: '₹0' },
     ],
     faqs: [
       {

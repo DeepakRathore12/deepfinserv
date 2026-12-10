@@ -5,12 +5,12 @@ import { SITE } from '@/lib/site';
 
 export const HOME_FAQS: Faq[] = [
   {
-    q: 'Is DeepFinServ a bank?',
-    a: 'No. DeepFinServ is a loan distributor (DSA). Loans are sanctioned and disbursed by our partner banks and NBFCs under their own credit policies.',
+    q: 'Is DeepFinCorp a bank?',
+    a: 'No. DeepFinCorp is a loan distributor (DSA). Loans are sanctioned and disbursed by our partner banks and NBFCs under their own credit policies.',
   },
   {
-    q: 'Do I pay DeepFinServ any fee?',
-    a: 'No. Our service is free for borrowers. Lenders pay us. Never pay anyone who claims to be from DeepFinServ for an approval.',
+    q: 'Do I pay DeepFinCorp any fee?',
+    a: 'No. Our service is free for borrowers. Lenders pay us. Never pay anyone who claims to be from DeepFinCorp for an approval.',
   },
   {
     q: 'Is my data safe?',

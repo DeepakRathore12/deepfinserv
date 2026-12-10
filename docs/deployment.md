@@ -15,12 +15,12 @@
    curl -fsSL https://deb.nodesource.com/setup_22.x | sudo bash - && sudo apt install -y nodejs nginx certbot python3-certbot-nginx
    sudo npm i -g pm2 && sudo -u dkfinance pm2 startup   # run the command it prints
    sudo cp infra/nginx/dkfinance.conf /etc/nginx/sites-available/ && sudo ln -s ../sites-available/dkfinance.conf /etc/nginx/sites-enabled/
-   sudo certbot --nginx -d deepfinserv.in -d www.deepfinserv.in
+   sudo certbot --nginx -d deepfincorp.in -d www.deepfincorp.in
    ```
 5. SSM parameters (SecureString) under `/dkfinance/prod/api/`: `DATABASE_URL` (no `sslmode` or any other TLS
    parameter: with `DATABASE_SSL=true` the API refuses to start if the URL has one),
    `DATABASE_SSL=true`, `DATA_ENCRYPTION_KEY`, `HASH_PEPPER`, `TOKEN_SECRET`, `OTP_PROVIDER=msg91`,
-   `MSG91_AUTH_KEY`, `MSG91_TEMPLATE_ID`, `CORS_ORIGINS=https://deepfinserv.in`, `COOKIE_SECURE=true`.
+   `MSG91_AUTH_KEY`, `MSG91_TEMPLATE_ID`, `CORS_ORIGINS=https://deepfincorp.in`, `COOKIE_SECURE=true`.
    Under `/dkfinance/prod/web/`: `API_INTERNAL_URL=http://127.0.0.1:4000/api/v1`.
    Then `sudo infra/scripts/fetch-env.sh`.
 6. GitHub: create the `production` environment with required reviewers, and secrets `DEPLOY_SSH_KEY`,

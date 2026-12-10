@@ -51,7 +51,7 @@ describe('company contact configuration', () => {
     });
   });
   it('ships no hardcoded contact details in the default configuration', () => {
-    expect(SITE.name).toBe('DeepFinServ');
+    expect(SITE.name).toBe('DeepFinCorp');
     expect({
       legalName: SITE.legalName,
       contactPerson: SITE.contactPerson,
@@ -73,7 +73,7 @@ describe('company contact configuration', () => {
       grievanceOfficer: null,
       grievanceEmail: null,
     });
-    expect(JSON.stringify(SITE)).not.toMatch(/tel:|mailto:|wa\.me\/|@deepfinserv|\b[6-9]\d{9}\b/i);
+    expect(JSON.stringify(SITE)).not.toMatch(/tel:|mailto:|wa\.me\/|@deepfincorp|\b[6-9]\d{9}\b/i);
   });
 });
 
@@ -82,7 +82,7 @@ describe('SEO', () => {
     const m = pageMetadata({ title: 'Personal Loan', description: 'd', path: '/loans/personal-loan' });
     expect(m.alternates?.canonical).toContain('/loans/personal-loan');
     expect(String(m.title)).toContain('Personal Loan');
-    const b = pageMetadata({ title: 'Blog | DeepFinServ', description: 'd', path: '/blog' });
+    const b = pageMetadata({ title: 'Blog | DeepFinCorp', description: 'd', path: '/blog' });
     expect(String(b.title)).toBe('Blog');
   });
   it('builds breadcrumbs with positions', () => {
