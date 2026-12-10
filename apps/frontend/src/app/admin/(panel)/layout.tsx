@@ -1,6 +1,6 @@
 'use client';
 
-import type React from 'react';
+import { useEffect, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Logo } from '@/components/layout/Logo';
@@ -8,7 +8,7 @@ import { useAdmin } from '@/components/admin/useAdmin';
 import { api } from '@/lib/api';
 
 interface Me {
-  staff: { name: string; role: 'admin' | 'agent' };
+  staff: { name: string; role: 'admin' | 'agent' | 'seo_manager' };
 }
 
 const NAV = [
@@ -22,10 +22,14 @@ const NAV = [
   { href: '/admin/lenders', label: 'Lenders' },
 ];
 
-export default function Panel({ children }: { children: React.ReactNode }) {
+export default function Panel({ children }: { children: ReactNode }) {
   const path = usePathname();
   const router = useRouter();
   const { data } = useAdmin<Me>('/auth/me');
+
+  useEffect(() => {
+    if (data?.staff.role === 'seo_manager') router.replace('/seo');
+  }, [data, router]);
 
   async function logout() {
     await api('/admin/auth/logout', { method: 'POST' }).catch(() => undefined);

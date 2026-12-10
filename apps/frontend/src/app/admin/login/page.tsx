@@ -16,8 +16,11 @@ export default function AdminLogin() {
     setBusy(true);
     setError(null);
     try {
-      await postJson('/admin/auth/login', { email: f.get('email'), password: f.get('password') });
-      router.replace('/admin');
+      const logged = await postJson<{ staff: { role: string } }>('/admin/auth/login', {
+        email: f.get('email'),
+        password: f.get('password'),
+      });
+      router.replace(logged.staff.role === 'seo_manager' ? '/seo' : '/admin');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not sign in');
       setBusy(false);
@@ -32,7 +35,7 @@ export default function AdminLogin() {
       >
         <Logo size={36} />
         <h1 className="h-display mt-6 text-2xl text-ink">Staff sign in</h1>
-        <p className="mt-1 text-sm text-muted">For DeepFinServ team members only.</p>
+        <p className="mt-1 text-sm text-muted">For DeepFinCorp team members only.</p>
         <label className="field-label mt-6 block" htmlFor="email">
           Work email
         </label>

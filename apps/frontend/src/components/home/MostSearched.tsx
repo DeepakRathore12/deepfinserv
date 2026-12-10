@@ -46,7 +46,10 @@ export function MostSearched() {
   return (
     <section aria-labelledby="most-searched">
       <div className="container-site flex flex-col gap-6 sm:gap-7 py-10 sm:py-16 md:py-20">
-        <h2 id="most-searched" className="m-0 font-display text-[22px] sm:text-[26px] font-bold tracking-[-0.6px]">
+        <h2
+          id="most-searched"
+          className="m-0 font-display text-[22px] sm:text-[26px] font-bold tracking-[-0.6px]"
+        >
           Most searched
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 text-sm">

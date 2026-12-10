@@ -48,7 +48,7 @@ export async function api<T>(
       res.status,
       e?.code ?? 'error',
       e?.message ?? 'Something went wrong. Please try again.',
-      e?.fields,
+      e?.fields ?? {},
     );
   }
   return body as T;

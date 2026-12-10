@@ -1,15 +1,33 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { LegalDraftNotice, ProsePage } from '@/components/layout/ProsePage';
-import { pageMetadata } from '@/lib/seo';
+import { getPageContent } from '@/lib/page-content';
+import { markdownToHtml } from '@/lib/markdown';
+import { resolvePageMetadata } from '@/lib/page-seo';
 import { SITE } from '@/lib/site';
 
-const description =
-  'How DeepFinServ collects, uses, shares and protects your personal data, and how to withdraw consent.';
-export const metadata: Metadata = pageMetadata({ title: 'Privacy Policy', description, path: '/privacy' });
+export const revalidate = 60;
 
-export default function PrivacyPage() {
+const FALLBACK_DESC =
+  'How DeepFinCorp collects, uses, shares and protects your personal data, and how to withdraw consent.';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const content = await getPageContent('/privacy');
+  return resolvePageMetadata({
+    title: content.seo.metaTitle || 'Privacy Policy',
+    description: content.seo.metaDescription || FALLBACK_DESC,
+    path: '/privacy',
+    noindex: content.seo.noindex,
+  });
+}
+
+export default async function PrivacyPage() {
+  const content = await getPageContent('/privacy');
+  const title = content.onPage.h1 || 'Privacy policy';
+  const intro = content.onPage.intro || FALLBACK_DESC;
+  const bodyHtml = content.sections.body ? markdownToHtml(content.sections.body) : undefined;
   return (
-    <ProsePage title="Privacy policy" intro={description} path="/privacy">
+    <ProsePage title={title} intro={intro} path="/privacy" bodyHtml={bodyHtml}>
       <LegalDraftNotice />
       <h2>What we collect</h2>
       <ul>
@@ -42,8 +60,14 @@ export default function PrivacyPage() {
       </p>
       <h2>Your rights</h2>
       <p>
-        You can ask to see, correct or delete your data, or withdraw consent, by writing to{' '}
-        {SITE.grievanceEmail}.
+        You can ask to see, correct or delete your data, or withdraw consent,{' '}
+        {SITE.grievanceEmail ? (
+          <>by writing to {SITE.grievanceEmail}.</>
+        ) : (
+          <>
+            by using our <Link href="/grievance">grievance form</Link>.
+          </>
+        )}
       </p>
     </ProsePage>
   );

@@ -62,7 +62,7 @@ export function PartnerForm() {
     >
       <div className="flex flex-col gap-1.5">
         <h2 id="pa-h" className="m-0 font-display text-[26px] font-extrabold tracking-[-0.6px]">
-          Become a DeepFinServ partner
+          Become a DeepFinCorp partner
         </h2>
         <p className="m-0 text-[15px] text-muted">
           Refer loan customers and earn a payout on every disbursal. Free to join.

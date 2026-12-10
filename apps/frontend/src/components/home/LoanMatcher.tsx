@@ -37,7 +37,11 @@ export function LoanMatcher() {
 
   return (
     <div className="a-up d4 max-w-[500px] min-w-0 flex-[1_1_420px] rounded-[32px] border border-white/90 bg-white/55 p-1.5 sm:p-2 shadow-[0_30px_60px_-20px_rgba(43,58,154,.25)]">
-      <form onSubmit={submit} noValidate className="flex flex-col gap-4 sm:gap-5 rounded-[26px] bg-white p-4 sm:p-7">
+      <form
+        onSubmit={submit}
+        noValidate
+        className="flex flex-col gap-4 sm:gap-5 rounded-[26px] bg-white p-4 sm:p-7"
+      >
         <div className="flex items-baseline justify-between gap-2 sm:gap-3">
           <h2 className="m-0 font-display text-xl sm:text-[23px] font-bold tracking-[-0.5px]">
             What are you looking for?

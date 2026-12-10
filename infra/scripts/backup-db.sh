@@ -2,7 +2,7 @@
 # Dumps the database to ./backups as a compressed SQL file and keeps the newest 14.
 #   bash infra/scripts/backup-db.sh
 # Daily at 02:30 from cron (crontab -e):
-#   30 2 * * * cd /opt/deepfinserv && bash infra/scripts/backup-db.sh >> backups/backup.log 2>&1
+#   30 2 * * * cd /opt/deepfincorp && bash infra/scripts/backup-db.sh >> backups/backup.log 2>&1
 #
 # Customer details inside the dump are encrypted, so a dump is useless without DATA_ENCRYPTION_KEY from .env.
 # Keep that key somewhere else too, and copy the backups off the server (S3, or an EBS snapshot of the disk).

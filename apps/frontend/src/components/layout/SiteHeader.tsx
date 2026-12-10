@@ -8,13 +8,10 @@ import { NAV, SITE } from '@/lib/site';
 import { Logo } from './Logo';
 
 export function SiteHeader() {
-  const [open, setOpen] = useState(false);
   const pathname = usePathname();
-
-  // Close mobile menu whenever route changes
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const open = openPath === pathname;
+  const setOpen = (next: boolean) => setOpenPath(next ? pathname : null);
 
   // Prevent background scrolling when mobile menu is open
   useEffect(() => {
@@ -42,34 +39,33 @@ export function SiteHeader() {
               className="inline-flex items-center gap-1.5 px-3 py-2 text-ink no-underline hover:text-indigo rounded-lg transition-colors hover:bg-surface"
             >
               {item.label}
-              {'caret' in item && item.caret ? (
-                <ChevronDown aria-hidden size={12} className="text-muted" />
-              ) : null}
             </Link>
           ))}
         </nav>
 
         {/* Desktop CTA & Phone */}
         <div className="hidden sm:flex items-center gap-2">
-          <a
-            href={SITE.phoneHref}
-            className="inline-flex min-h-11 items-center gap-2 px-3 lg:px-4 text-[14px] lg:text-[15px] font-bold text-indigo no-underline hover:text-navy"
+          {SITE.phone ? (
+            <a
+              href={SITE.phone.href}
+              className="inline-flex min-h-11 items-center gap-2 px-3 lg:px-4 text-[14px] lg:text-[15px] font-bold text-indigo no-underline hover:text-navy"
+            >
+              <Phone aria-hidden size={16} />
+              <span className="hidden md:inline">{SITE.phone.display}</span>
+              <span className="md:hidden">Call</span>
+            </a>
+          ) : null}
+          <Link
+            href="/apply"
+            className="btn btn-primary min-h-10 lg:min-h-11 px-4 lg:px-5 text-sm lg:text-[15px]"
           >
-            <Phone aria-hidden size={16} />
-            <span className="hidden md:inline">{SITE.phoneDisplay}</span>
-            <span className="md:hidden">Call</span>
-          </a>
-          <Link href="/apply" className="btn btn-primary min-h-10 lg:min-h-11 px-4 lg:px-5 text-sm lg:text-[15px]">
             Apply now
           </Link>
         </div>
 
         {/* Mobile Action buttons + Hamburger toggle */}
         <div className="flex items-center gap-2 lg:hidden">
-          <Link
-            href="/apply"
-            className="sm:hidden btn btn-primary min-h-9 px-3.5 text-xs font-bold"
-          >
+          <Link href="/apply" className="sm:hidden btn btn-primary min-h-9 px-3.5 text-xs font-bold">
             Apply
           </Link>
           <button
@@ -119,13 +115,15 @@ export function SiteHeader() {
             </nav>
 
             <div className="flex flex-col gap-2.5 pt-3 border-t border-hairline">
-              <a
-                href={SITE.phoneHref}
-                className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-surface px-4 text-base font-bold text-indigo no-underline hover:bg-lilac transition-colors"
-              >
-                <Phone aria-hidden size={18} />
-                Call {SITE.phoneDisplay}
-              </a>
+              {SITE.phone ? (
+                <a
+                  href={SITE.phone.href}
+                  className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-surface px-4 text-base font-bold text-indigo no-underline hover:bg-lilac transition-colors"
+                >
+                  <Phone aria-hidden size={18} />
+                  Call {SITE.phone.display}
+                </a>
+              ) : null}
               <Link
                 href="/apply"
                 onClick={() => setOpen(false)}

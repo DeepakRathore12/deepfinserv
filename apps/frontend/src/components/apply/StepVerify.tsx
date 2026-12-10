@@ -98,7 +98,7 @@ export function StepVerify({
           className="mt-px h-5 w-5 flex-none accent-indigo"
         />
         <span>
-          I agree that DeepFinServ and its lending partners may contact me by call, SMS, email or WhatsApp
+          I agree that DeepFinCorp and its lending partners may contact me by call, SMS, email or WhatsApp
           about my request, and I accept the <Link href="/terms">Terms</Link> and{' '}
           <Link href="/privacy">Privacy Policy</Link>.
           {tried && !consent ? (
@@ -143,7 +143,12 @@ export function StepVerify({
             {otp.verifying || busy ? 'Finding offers…' : 'Verify and see offers'}
           </button>
         ) : (
-          <button type="button" className="btn btn-primary w-full sm:w-auto" disabled={otp.sending} onClick={send}>
+          <button
+            type="button"
+            className="btn btn-primary w-full sm:w-auto"
+            disabled={otp.sending}
+            onClick={send}
+          >
             {otp.sending ? 'Sending…' : 'Send code'}
           </button>
         )}

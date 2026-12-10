@@ -11,6 +11,7 @@ import { errorHandler, notFoundHandler } from './middlewares/error';
 import { apiLimiter } from './middlewares/rate-limit';
 import { adminRouter } from './modules/admin/routes';
 import { publicRouter } from './modules/public/routes';
+import { seoRouter } from './modules/seo/routes';
 
 export function createApp() {
   const app = express();
@@ -28,7 +29,8 @@ export function createApp() {
   app.get('/api/v1/health', async (_req, res) => {
     try {
       await db.raw('select 1');
-      res.json({ status: 'ok' });
+      // `mode` is only present in test mode. The E2E suite refuses to run against a server that does not report it.
+      res.json({ status: 'ok', ...(env.NODE_ENV === 'test' ? { mode: 'test' } : {}) });
     } catch {
       res.status(503).json({ status: 'degraded' });
     }
@@ -36,6 +38,7 @@ export function createApp() {
 
   app.use('/api/v1', apiLimiter);
   app.use('/api/v1/admin', sameOrigin(env.corsOrigins), adminRouter);
+  app.use('/api/v1/seo', sameOrigin(env.corsOrigins), seoRouter);
   app.use('/api/v1', publicRouter);
   app.use(notFoundHandler);
   app.use(errorHandler);

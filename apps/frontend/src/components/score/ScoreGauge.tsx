@@ -48,7 +48,7 @@ export function ScoreGauge({
         x="130"
         y="112"
         textAnchor="middle"
-        fontFamily="var(--font-bricolage), sans-serif"
+        fontFamily="var(--font-jakarta), sans-serif"
         fontSize="54"
         fontWeight="800"
         fill="#121633"

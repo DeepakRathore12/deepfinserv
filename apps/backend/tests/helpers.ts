@@ -36,7 +36,7 @@ export async function createLead() {
   return r.body as { leadId: string; leadToken: string };
 }
 
-export async function staffAgent(role: 'admin' | 'agent' = 'admin') {
+export async function staffAgent(role: 'admin' | 'agent' | 'seo_manager' = 'admin') {
   const email = `${role}-${Date.now()}@dk.test`;
   await db('staff_users').insert({
     email,

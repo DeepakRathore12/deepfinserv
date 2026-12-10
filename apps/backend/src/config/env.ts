@@ -1,4 +1,12 @@
 import { z } from 'zod';
+import {
+  assertSecureDatabaseTls,
+  assertTestModeDatabaseSafety,
+  assertWorkstationDatabaseSafety,
+  isReadOnlyRequested,
+  LOCAL_DB_HELP,
+  remoteStagingBanner,
+} from './db-guard';
 
 const key32 = z
   .string()
@@ -30,14 +38,34 @@ function load() {
   const r = schema.safeParse(process.env);
   if (!r.success) {
     const lines = r.error.issues.map((i) => `  ${i.path.join('.')}: ${i.message}`).join('\n');
-    throw new Error(`Invalid environment configuration:\n${lines}`);
+    const hint = r.error.issues.some((i) => i.path[0] === 'DATABASE_URL')
+      ? `\n${LOCAL_DB_HELP} No database is ever chosen for you.`
+      : '';
+    throw new Error(`Invalid environment configuration:\n${lines}${hint}`);
   }
   const env = r.data;
+  // Test mode and OTP echo must never be combined with a remote database (see db-guard.ts).
+  assertTestModeDatabaseSafety(env);
+  // A run from a developer machine must use a local database unless the explicit staging opt-in is complete.
+  const workstation = assertWorkstationDatabaseSafety(env, process.argv, process.env);
+  // Remote staging needs verified TLS; the URL and environment may not switch verification off (see db-guard.ts).
+  assertSecureDatabaseTls(env, workstation, process.argv, process.env);
+  if (workstation.applies && workstation.remote) {
+    console.error(
+      remoteStagingBanner(workstation.target, {
+        readOnly: isReadOnlyRequested(process.argv, process.env),
+        tlsEnabled: env.DATABASE_SSL === 'true',
+      }),
+    );
+  }
   if (env.NODE_ENV === 'production' && env.OTP_PROVIDER === 'console') {
     throw new Error('OTP_PROVIDER=console is not allowed in production');
   }
   if (env.NODE_ENV === 'production' && env.OTP_ECHO === 'true') {
     throw new Error('OTP_ECHO is not allowed in production');
+  }
+  if (env.NODE_ENV === 'production' && env.COOKIE_SECURE !== 'true') {
+    throw new Error('COOKIE_SECURE=true is required in production');
   }
   if (env.OTP_PROVIDER === 'msg91' && (!env.MSG91_AUTH_KEY || !env.MSG91_TEMPLATE_ID)) {
     throw new Error('MSG91_AUTH_KEY and MSG91_TEMPLATE_ID are required when OTP_PROVIDER=msg91');

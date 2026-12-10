@@ -6,19 +6,23 @@ import { fromRate } from '@/lib/products';
 export function ProductGrid({
   rates,
   headingLevel = 'h2',
+  title,
+  intro,
 }: {
   rates: Record<ProductSlug, number>;
   headingLevel?: 'h1' | 'h2';
+  title?: string;
+  intro?: string;
 }) {
   const Heading = headingLevel;
   return (
     <section id="loans">
       <div className="container-site flex flex-col gap-8 sm:gap-11 py-12 sm:py-16 md:py-[104px]">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <Heading className="h-display m-0 max-w-[600px]">Find the right loan for you</Heading>
+          <Heading className="h-display m-0 max-w-[600px]">{title || 'Find the right loan for you'}</Heading>
           <p className="m-0 max-w-[400px] text-base leading-relaxed text-muted">
-            Nine products from banks and NBFCs. Rates are indicative starting points and depend on your
-            profile.
+            {intro ||
+              'Nine products from banks and NBFCs. Rates are indicative starting points and depend on your profile.'}
           </p>
         </div>
         <ul className="m-0 grid list-none grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 p-0">

@@ -6,18 +6,18 @@ const STEPS = [
     d: 'Share a few details. We check what you qualify for without touching your score.',
   },
   { t: 'Compare offers', d: 'See rates, EMIs and fees from matching lenders side by side.' },
-  { t: 'Apply with an expert', d: 'A DeepFinServ loan expert collects documents and files with the lender.' },
+  { t: 'Apply with an expert', d: 'A DeepFinCorp loan expert collects documents and files with the lender.' },
   { t: 'Get disbursed', d: 'Money in your account. We stay on it until it lands.' },
 ];
 
-export function Process() {
+export function Process({ title, cta }: { title?: string; cta?: string }) {
   return (
     <section id="how" className="bg-surface">
       <div className="container-site flex flex-col gap-8 sm:gap-12 py-12 sm:py-16 md:py-[104px]">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="h-display m-0 max-w-[620px]">Easy, quick, and handled for you</h2>
+          <h2 className="h-display m-0 max-w-[620px]">{title || 'Easy, quick, and handled for you'}</h2>
           <Link href="/apply" className="btn btn-primary min-h-12 px-[22px]">
-            Get started
+            {cta || 'Get started'}
           </Link>
         </div>
         <ol className="m-0 grid list-none grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 p-0">

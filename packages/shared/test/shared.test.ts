@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   balanceTransfer,
+  buildDefaultPageDocument,
   computeOffers,
+  dobSchema,
   emi,
   eligibleAmount,
   mobileSchema,
+  pageDocumentSchema,
   panSchema,
   prepayment,
   rupeesSchema,
@@ -16,6 +19,10 @@ describe('finance', () => {
   it('matches the standard EMI formula', () => {
     expect(Math.round(emi(500000, 10.49, 36))).toBe(16249);
     expect(emi(120000, 0, 12)).toBe(10000);
+    expect(Math.round(emi(10000, 6, 6))).toBe(1696);
+    expect(Math.round(emi(50000000, 30, 360))).toBe(1250172);
+    expect(emi(0, 10, 12)).toBe(0);
+    expect(emi(500000, 10, 0)).toBe(0);
   });
   it('schedule pays off the loan', () => {
     const rows = yearlySchedule(500000, 11, 36);
@@ -36,6 +43,7 @@ describe('finance', () => {
   it('eligibility uses half of income minus existing EMIs', () => {
     expect(eligibleAmount(60000, 5000, 10.5, 60).affordableEmi).toBe(25000);
     expect(eligibleAmount(20000, 15000, 10.5, 60).amount).toBe(0);
+    expect(eligibleAmount(0, 0, 10.5, 60).amount).toBe(0);
   });
 });
 
@@ -49,9 +57,17 @@ describe('validation', () => {
     expect(panSchema.parse('abcde1234f')).toBe('ABCDE1234F');
     expect(panSchema.safeParse('ABCD1234F').success).toBe(false);
   });
-  it('parses formatted rupee strings', () => {
+  it('parses formatted rupee strings and rejects invalid decimals/text', () => {
     expect(rupeesSchema(10000, 1e8, 'x').parse('5,00,000')).toBe(500000);
+    expect(rupeesSchema(10000, 1e8, 'x').parse('50000.50')).toBe(50001);
     expect(rupeesSchema(10000, 1e8, 'x').safeParse('900').success).toBe(false);
+    expect(rupeesSchema(10000, 1e8, 'x').safeParse('-50000').success).toBe(false);
+    expect(rupeesSchema(10000, 1e8, 'x').safeParse('abc').success).toBe(false);
+  });
+  it('validates DOB strictly without calendar rollover', () => {
+    expect(dobSchema.safeParse('1990-02-28').success).toBe(true);
+    expect(dobSchema.safeParse('1990-02-31').success).toBe(false);
+    expect(dobSchema.safeParse('2020-01-01').success).toBe(false);
   });
 });
 
@@ -99,5 +115,56 @@ describe('offer rule v1', () => {
       'emi',
     );
     expect(offers[0]!.emi).toBeLessThanOrEqual(offers[1]!.emi);
+  });
+});
+
+describe('page documents', () => {
+  it('accepts seeded home and product defaults', () => {
+    const home = buildDefaultPageDocument('/');
+    expect(pageDocumentSchema.safeParse(home).success).toBe(true);
+    expect(home.onPage.h1.length).toBeGreaterThan(10);
+    expect(home.faqs!.length).toBeGreaterThan(0);
+
+    const product = buildDefaultPageDocument('/loans/personal-loan');
+    expect(pageDocumentSchema.safeParse(product).success).toBe(true);
+    expect(product.onPage.h1).toBeTruthy();
+    expect(product.seo.metaTitle).toBeTruthy();
+  });
+});
+
+describe('landing pages', () => {
+  it('builds paths and flags thin location bodies', async () => {
+    const { buildLandingPath, landingBodyTooThin, landingPageWriteSchema, isReservedLandingRoot } =
+      await import('../src/landing-page');
+    expect(buildLandingPath('personal-loan', 'madhya-pradesh', 'indore')).toBe(
+      'personal-loan/madhya-pradesh/indore',
+    );
+    expect(isReservedLandingRoot('loans')).toBe(true);
+    expect(isReservedLandingRoot('personal-loan')).toBe(false);
+    expect(landingBodyTooThin('<p>short</p>', true)).toBe(true);
+    expect(landingBodyTooThin(`<p>${'Indore personal loan local guidance. '.repeat(20)}</p>`, true)).toBe(
+      false,
+    );
+    const parsed = landingPageWriteSchema.safeParse({
+      productId: '00000000-0000-4000-8000-000000000001',
+      heading: 'Personal loan in Indore',
+      path: 'personal-loan/madhya-pradesh/indore',
+      mainDescription: '<p>Hello</p>',
+    });
+    expect(parsed.success).toBe(true);
+    const xssLink = landingPageWriteSchema.safeParse({
+      productId: '00000000-0000-4000-8000-000000000001',
+      heading: 'Test',
+      path: 'personal-loan/test',
+      internalLinks: [{ label: 'Bad', href: 'javascript:alert(1)' }],
+    });
+    expect(xssLink.success).toBe(false);
+    const protoRel = landingPageWriteSchema.safeParse({
+      productId: '00000000-0000-4000-8000-000000000001',
+      heading: 'Test',
+      path: 'personal-loan/test',
+      internalLinks: [{ label: 'Bad', href: '//evil.example/phish' }],
+    });
+    expect(protoRel.success).toBe(false);
   });
 });

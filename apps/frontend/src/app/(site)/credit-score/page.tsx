@@ -12,6 +12,7 @@ export const metadata: Metadata = pageMetadata({
   title: 'Check Your CIBIL Score for Free',
   description,
   path: '/credit-score',
+  noindex: true,
 });
 
 const BANDS = [

@@ -18,19 +18,18 @@ import type { ApplicationDone, LeadSession, LoanDraft, OfferView, OffersResponse
 
 const LABELS = ['Your loan', 'Verify', 'Offers', 'Details', 'Done'];
 
-// The hero matcher's answers are read once per page load (this component renders only in the browser).
-let handoffCache: ReturnType<typeof takeHandoff> | undefined;
-const readHandoffOnce = () => (handoffCache ??= takeHandoff());
-
-function initialDraft(q: string | null): LoanDraft {
-  const h = readHandoffOnce();
+function initialState(q: string | null): { draft: LoanDraft; mobile: string } {
+  const h = takeHandoff();
   const product = h.product ?? (q && isProductSlug(q) ? q : 'personal-loan');
   return {
-    product,
-    amount: h.amount ? h.amount.toLocaleString('en-IN') : '',
-    tenureMonths: PRODUCTS[product].tenure.default,
-    employment: 'salaried',
-    monthlyIncome: '',
+    draft: {
+      product,
+      amount: h.amount ? h.amount.toLocaleString('en-IN') : '',
+      tenureMonths: PRODUCTS[product].tenure.default,
+      employment: 'salaried',
+      monthlyIncome: '',
+    },
+    mobile: h.mobile ?? '',
   };
 }
 
@@ -46,8 +45,9 @@ function utmFromUrl(sp: URLSearchParams) {
 export function ApplyFlow() {
   const sp = useSearchParams();
   const [step, setStep] = useState(1);
-  const [draft, setDraft] = useState<LoanDraft>(() => initialDraft(sp.get('product')));
-  const [mobile, setMobile] = useState(() => readHandoffOnce().mobile ?? '');
+  const [init] = useState(() => initialState(sp.get('product')));
+  const [draft, setDraft] = useState<LoanDraft>(init.draft);
+  const [mobile, setMobile] = useState(init.mobile);
   const [lead, setLead] = useState<LeadSession | null>(null);
   const [offers, setOffers] = useState<OffersResponse | null>(null);
   const [loadingOffers, setLoadingOffers] = useState(false);
@@ -163,7 +163,9 @@ export function ApplyFlow() {
         className="flex flex-col gap-3 rounded-[20px] sm:rounded-[22px] bg-white px-4 sm:px-[22px] py-3.5 sm:py-[18px]"
       >
         <div className="flex items-center justify-between sm:hidden">
-          <span className="text-xs font-semibold text-muted">Step {step} of {LABELS.length}</span>
+          <span className="text-xs font-semibold text-muted">
+            Step {step} of {LABELS.length}
+          </span>
           <span className="text-sm font-bold text-ink">{LABELS[step - 1]}</span>
         </div>
         <ol className="m-0 hidden sm:flex list-none flex-wrap gap-x-6 gap-y-2 p-0">
@@ -260,6 +262,7 @@ export function ApplyFlow() {
             <StepDetails
               offer={chosen}
               salaried={draft.employment === 'salaried'}
+              isCard={isCard}
               onBack={() => setStep(3)}
               onSubmit={onDetails}
               error={error}
@@ -300,7 +303,7 @@ export function ApplyFlow() {
             </li>
             <li className="flex items-center gap-2.5">
               <MinusCircle aria-hidden size={18} className="flex-none text-green" />
-              DeepFinServ never charges you a fee. Ever.
+              DeepFinCorp never charges you a fee. Ever.
             </li>
           </ul>
         </aside>

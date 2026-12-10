@@ -3,17 +3,25 @@ import Link from 'next/link';
 import { LENDER_TYPE_LABEL } from '@dk/shared';
 import { ProsePage } from '@/components/layout/ProsePage';
 import { api } from '@/lib/api';
-import { pageMetadata } from '@/lib/seo';
+import { getPageContent } from '@/lib/page-content';
+import { markdownToHtml } from '@/lib/markdown';
+import { resolvePageMetadata } from '@/lib/page-seo';
 import { SITE } from '@/lib/site';
 
-export const revalidate = 3600;
-const description =
-  'The banks, NBFCs and housing finance companies DeepFinServ works with, as required under the RBI Digital Lending Directions, 2025.';
-export const metadata: Metadata = pageMetadata({
-  title: 'Our Lending Partners',
-  description,
-  path: '/lending-partners',
-});
+export const revalidate = 60;
+
+const FALLBACK_DESC =
+  'The banks, NBFCs and housing finance companies DeepFinCorp works with, as required under the RBI Digital Lending Directions, 2025.';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const content = await getPageContent('/lending-partners');
+  return resolvePageMetadata({
+    title: content.seo.metaTitle || 'Our Lending Partners',
+    description: content.seo.metaDescription || FALLBACK_DESC,
+    path: '/lending-partners',
+    noindex: content.seo.noindex,
+  });
+}
 
 interface Lender {
   id: string;
@@ -33,12 +41,20 @@ async function getLenders(): Promise<Lender[] | null> {
 }
 
 export default async function LendingPartnersPage() {
-  const lenders = await getLenders();
+  const [lenders, content] = await Promise.all([getLenders(), getPageContent('/lending-partners')]);
+  const title = content.onPage.h1 || 'Our lending partners';
+  const intro = content.onPage.intro || FALLBACK_DESC;
+  const bodyHtml = content.sections.body ? markdownToHtml(content.sections.body) : undefined;
+
+  if (bodyHtml) {
+    return <ProsePage title={title} intro={intro} path="/lending-partners" bodyHtml={bodyHtml} />;
+  }
+
   return (
-    <ProsePage title="Our lending partners" intro={description} path="/lending-partners">
+    <ProsePage title={title} intro={intro} path="/lending-partners">
       <p>
-        DeepFinServ acts as a Lending Service Provider for the regulated entities below. Each lender
-        decides on your loan under its own credit policy and issues a Key Fact Statement before you sign.
+        DeepFinCorp acts as a Lending Service Provider for the regulated entities below. Each lender decides
+        on your loan under its own credit policy and issues a Key Fact Statement before you sign.
       </p>
       {lenders && lenders.length ? (
         <div className="not-prose overflow-x-auto">
@@ -72,7 +88,16 @@ export default async function LendingPartnersPage() {
           </table>
         </div>
       ) : (
-        <p>Our partner list is being updated. Call us on {SITE.phoneDisplay} for the current list.</p>
+        <p>
+          Our partner list is being updated.{' '}
+          {SITE.phone ? (
+            <>Call us on {SITE.phone.display} for the current list.</>
+          ) : (
+            <>
+              Please <Link href="/contact">request a callback</Link> for the current list.
+            </>
+          )}
+        </p>
       )}
       <h2>Complaints</h2>
       <p>

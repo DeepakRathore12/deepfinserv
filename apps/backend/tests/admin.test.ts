@@ -17,14 +17,24 @@ describe('staff auth', () => {
       .expect(401);
     expect(a.body).toEqual(b.body);
   });
-  it('locks the account after five failures', async () => {
+  it('locks the account after five failures without leaking lock state on wrong passwords', async () => {
     const { email } = await staffAgent('agent');
     for (let i = 0; i < 5; i += 1)
-      await api().post('/api/v1/admin/auth/login').send({ email, password: 'nope' });
+      await api().post('/api/v1/admin/auth/login').send({ email, password: 'nope' }).expect(401);
+    await api().post('/api/v1/admin/auth/login').send({ email, password: 'nope' }).expect(401);
     await api()
       .post('/api/v1/admin/auth/login')
       .send({ email, password: 'correct horse battery' })
       .expect(423);
+  });
+  it('blocks seo_manager from CRM PII, queues and admin endpoints', async () => {
+    const { agent } = await staffAgent('seo_manager');
+    await agent.get('/api/v1/admin/summary').expect(403);
+    await agent.get('/api/v1/admin/leads').expect(403);
+    await agent.get('/api/v1/admin/queues/callbacks').expect(403);
+    await agent.get('/api/v1/admin/lenders').expect(403);
+    await agent.get('/api/v1/admin/rate-cards').expect(403);
+    await agent.get('/api/v1/admin/leads.csv').expect(403);
   });
   it('sets an httpOnly, SameSite=Strict cookie and ends it on logout', async () => {
     const { agent } = await staffAgent();
@@ -71,6 +81,15 @@ describe('leads admin', () => {
     const r = await agent.get('/api/v1/admin/leads.csv').expect(200);
     expect(r.headers['content-type']).toContain('text/csv');
     expect(r.text).not.toMatch(/ABCDE1234F/);
+    expect(r.text).toMatch(/XXXXXX\d{4}/);
+    expect(r.text).not.toMatch(/,9\d{9}\b/);
+  });
+  it('returns 404 on invalid UUID params instead of 500', async () => {
+    const { agent } = await staffAgent('admin');
+    await agent.patch('/api/v1/admin/leads/not-a-uuid').send({ status: 'contacted' }).expect(404);
+    await agent.patch('/api/v1/admin/queues/callbacks/not-a-uuid').send({ status: 'resolved' }).expect(404);
+    await agent.put('/api/v1/admin/rate-cards/not-a-uuid').send({}).expect(422);
+    await agent.delete('/api/v1/admin/lenders/not-a-uuid/logo').expect(404);
   });
   it('lets only admins change rate cards and validates them', async () => {
     const lender = await db('lenders').first('id');

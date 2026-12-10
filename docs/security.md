@@ -24,7 +24,7 @@ requests are handled by staff for now (see the privacy page); an automated path 
 
 - Lending partners page lists every active lender with type, regulator and grievance contact.
 - Offers show the lender's name, APR, EMI, processing fee and a KFS link; ranking is by a published rule.
-- DeepFinServ is shown as a DSA that does not lend, on every page footer and in the apply flow.
+- DeepFinCorp is shown as a DSA that does not lend, on every page footer and in the apply flow.
 - Grievance form with a ticket number and a 30-day due date tracked in the admin queue; links to the RBI
   Complaint Management System and Sachet in the footer.
 

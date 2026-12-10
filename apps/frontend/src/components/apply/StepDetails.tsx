@@ -14,6 +14,7 @@ export type DetailsValues = z.input<typeof applicationDetailsSchema>;
 export function StepDetails({
   offer,
   salaried,
+  isCard,
   onBack,
   onSubmit,
   error,
@@ -21,6 +22,7 @@ export function StepDetails({
 }: {
   offer: OfferView;
   salaried: boolean;
+  isCard?: boolean;
   onBack: () => void;
   onSubmit: (v: DetailsValues) => Promise<void>;
   error: string | null;
@@ -49,14 +51,18 @@ export function StepDetails({
           <span className="text-muted">Offer </span>
           <strong>{offer.lenderName}</strong>
         </span>
-        <span>
-          <span className="text-muted">APR </span>
-          <strong>{offer.apr.toFixed(2)}%</strong>
-        </span>
-        <span>
-          <span className="text-muted">EMI </span>
-          <strong>{formatINR(offer.emi)}</strong>
-        </span>
+        {!isCard ? (
+          <>
+            <span>
+              <span className="text-muted">APR </span>
+              <strong>{offer.apr.toFixed(2)}%</strong>
+            </span>
+            <span>
+              <span className="text-muted">EMI </span>
+              <strong>{formatINR(offer.emi)}</strong>
+            </span>
+          </>
+        ) : null}
         <button
           type="button"
           onClick={onBack}

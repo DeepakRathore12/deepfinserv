@@ -8,10 +8,11 @@ import { QuickEmi } from '@/components/product/QuickEmi';
 import { ProductTabs } from '@/components/product/ProductTabs';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { getStartingRates } from '@/lib/products';
-import { breadcrumbLd, pageMetadata, serviceLd } from '@/lib/seo';
-import { cn } from '@/lib/utils';
+import { getPageContent } from '@/lib/page-content';
+import { resolvePageMetadata } from '@/lib/page-seo';
+import { breadcrumbLd, serviceLd } from '@/lib/seo';
 
-export const revalidate = 300;
+export const revalidate = 60;
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -24,7 +25,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { product } = await params;
   if (!isProductSlug(product)) return {};
   const p = PRODUCTS[product];
-  return pageMetadata({ title: p.meta.title, description: p.meta.description, path: `/loans/${p.slug}` });
+  const content = await getPageContent(`/loans/${p.slug}`);
+  return resolvePageMetadata({
+    title: content.seo.metaTitle || p.meta.title,
+    description: content.seo.metaDescription || p.meta.description,
+    path: `/loans/${p.slug}`,
+    noindex: content.seo.noindex,
+  });
 }
 
 const CARD_TYPES = [
@@ -38,24 +45,27 @@ export default async function ProductPage({ params }: Params) {
   const { product } = await params;
   if (!isProductSlug(product)) notFound();
   const p = PRODUCTS[product];
-  const rates = await getStartingRates();
+  const path = `/loans/${p.slug}`;
+  const [rates, content] = await Promise.all([getStartingRates(), getPageContent(path)]);
   const rate = rates[p.slug];
   const stats =
     p.kind === 'loan' && p.stats[0]
       ? [{ ...p.stats[0], v: `${rate.toFixed(2)}% p.a.` }, ...p.stats.slice(1)]
       : p.stats;
-  const path = `/loans/${p.slug}`;
+  const h1 = content.onPage.h1 || p.name;
+  const intro = content.onPage.intro || p.tag;
+  const description = content.seo.metaDescription || p.meta.description;
   const crumbs = [
     { name: 'Home', path: '/' },
     { name: 'Loans', path: '/loans' },
-    { name: p.name, path },
+    { name: h1, path },
   ];
   const idx = PRODUCT_SLUGS.indexOf(p.slug);
   const related = [1, 2, 3].map((n) => PRODUCT_LIST[(idx + n) % PRODUCT_LIST.length]!);
 
   return (
     <>
-      <JsonLd data={[serviceLd(p.name, path, p.meta.description), breadcrumbLd(crumbs)]} />
+      <JsonLd data={[serviceLd(h1, path, description), breadcrumbLd(crumbs)]} />
       {/* Top product navigation bar removed as requested
       <nav aria-label="Products" className="border-b border-hairline bg-white">
         <ul className="container-site m-0 flex list-none gap-1.5 overflow-x-auto py-2.5">
@@ -83,20 +93,25 @@ export default async function ProductPage({ params }: Params) {
         <div className="container-site flex flex-wrap items-start gap-8 sm:gap-10 pt-8 sm:pt-14 pb-10 sm:pb-16">
           <div className="flex min-w-0 flex-[1_1_520px] flex-col gap-4 sm:gap-[22px]">
             <Breadcrumbs items={crumbs} />
-            <h1 className="a-up m-0 font-display text-[clamp(28px,5vw,60px)] leading-[1.05] sm:leading-none font-extrabold tracking-[-1.5px] sm:tracking-[-2px]">
-              {p.name}
+            <h1 className="a-up m-0 font-display text-[clamp(28px,5vw,48px)] leading-[1.15] font-bold tracking-[-0.03em]">
+              {h1}
             </h1>
-            <p className="m-0 max-w-[520px] text-base sm:text-lg leading-relaxed text-muted">{p.tag}</p>
+            <p className="m-0 max-w-[520px] text-base sm:text-lg leading-relaxed text-muted">{intro}</p>
             <dl className="m-0 grid max-w-[640px] grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
               {stats.map((s) => (
                 <div key={s.k} className="flex flex-col gap-1 rounded-[18px] bg-white p-3 sm:p-4">
                   <dt className="text-xs sm:text-[12.5px] text-muted">{s.k}</dt>
-                  <dd className="m-0 font-display text-lg sm:text-[21px] font-bold tracking-[-0.4px]">{s.v}</dd>
+                  <dd className="m-0 font-display text-lg sm:text-[21px] font-bold tracking-[-0.4px]">
+                    {s.v}
+                  </dd>
                 </div>
               ))}
             </dl>
             <div className="flex flex-wrap gap-2.5">
-              <Link href={`/apply?product=${p.slug}`} className="btn btn-primary min-h-12 sm:min-h-[54px] text-sm sm:text-base">
+              <Link
+                href={`/apply?product=${p.slug}`}
+                className="btn btn-primary min-h-12 sm:min-h-[54px] text-sm sm:text-base"
+              >
                 Apply for {p.phrase}
               </Link>
               <Link href="/contact" className="btn btn-ghost min-h-12 sm:min-h-[54px] text-sm sm:text-base">
@@ -137,7 +152,7 @@ export default async function ProductPage({ params }: Params) {
       <section>
         <div className="container-site pt-8 sm:pt-14 pb-12 sm:pb-[88px]">
           <h2 className="sr-only">{p.name} details</h2>
-          <ProductTabs p={p} />
+          <ProductTabs p={p} faqs={content.faqs} />
         </div>
       </section>
 

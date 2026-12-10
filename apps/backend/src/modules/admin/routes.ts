@@ -4,10 +4,10 @@ import { z } from 'zod';
 import { db } from '../../config/db';
 import { LEAD_STATUSES } from '../../database/migrations/003_leads';
 import { QUEUE_STATUSES } from '../../database/migrations/004_requests';
-import { requireAdmin, requireStaff } from '../../middlewares/auth';
+import { requireAdmin, requireCrmStaff, requireStaff } from '../../middlewares/auth';
 import { validate } from '../../middlewares/validate';
-import { decrypt } from '../../utils/crypto';
-import { AppError, notFound } from '../../utils/errors';
+import { decrypt, maskMobile } from '../../utils/crypto';
+import { AppError, badRequest, conflict, notFound } from '../../utils/errors';
 import { LOGO_MAX_BYTES, logoPath, sniffImage } from '../lender-logos';
 import { audit } from './audit';
 import { authRouter } from './auth';
@@ -15,17 +15,30 @@ import { authRouter } from './auth';
 export const adminRouter = Router();
 adminRouter.use('/auth', authRouter);
 adminRouter.use(requireStaff);
+adminRouter.use(requireCrmStaff);
 adminRouter.use((_req, res, next) => {
   res.set('cache-control', 'no-store');
   next();
 });
 
 const pageQuery = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  status: z.string().optional(),
+  page: z.coerce.number().int().min(1).max(10_000).default(1),
+  status: z.enum(LEAD_STATUSES).optional(),
   product: z.enum(PRODUCT_SLUGS).optional(),
 });
 const PAGE = 25;
+
+function parseUuid(raw: unknown, label: string): string {
+  const r = z.string().uuid().safeParse(raw);
+  if (!r.success) throw notFound(label);
+  return r.data;
+}
+
+function pgCode(err: unknown): string | undefined {
+  return typeof err === 'object' && err && 'code' in err
+    ? String((err as { code?: unknown }).code)
+    : undefined;
+}
 
 /* ---------- Dashboard ---------- */
 adminRouter.get('/summary', async (_req, res) => {
@@ -97,7 +110,7 @@ adminRouter.get('/leads', validate(pageQuery, 'query'), async (_req, res) => {
       monthlyIncome: Number(r.monthly_income),
       status: r.status,
       createdAt: r.created_at,
-      mobile: decrypt(r.mobile_enc as string),
+      mobile: maskMobile(decrypt(r.mobile_enc as string)),
       referenceNo: r.reference_no ?? null,
       assignedTo: r.assigned_name ?? null,
     })),
@@ -106,11 +119,10 @@ adminRouter.get('/leads', validate(pageQuery, 'query'), async (_req, res) => {
 
 /** Full lead record. Decrypted fields are shown only here, and every view is audited. */
 adminRouter.get('/leads/:id', async (req, res) => {
-  const id = z.string().uuid().safeParse(req.params.id);
-  if (!id.success) throw notFound('Lead');
+  const id = parseUuid(req.params.id, 'Lead');
   const l = await db('leads as l')
     .join('customers as c', 'c.id', 'l.customer_id')
-    .where('l.id', id.data)
+    .where('l.id', id)
     .first('l.*', 'c.mobile_enc');
   if (!l) throw notFound('Lead');
   const app = await db('applications as a')
@@ -188,9 +200,10 @@ const leadUpdate = z.object({
 });
 
 adminRouter.patch('/leads/:id', validate(leadUpdate), async (req, res) => {
+  const id = parseUuid(req.params.id, 'Lead');
   const b = req.body as z.infer<typeof leadUpdate>;
   const staff = res.locals.staff!;
-  const lead = await db('leads').where({ id: req.params.id }).first('id', 'status');
+  const lead = await db('leads').where({ id }).first('id', 'status');
   if (!lead) throw notFound('Lead');
   await db.transaction(async (trx) => {
     const patch: Record<string, unknown> = { updated_at: trx.fn.now() };
@@ -261,7 +274,7 @@ adminRouter.get('/leads.csv', requireAdmin, validate(pageQuery, 'query'), async 
       r.status,
       r.reference_no,
       r.assigned_name,
-      decrypt(r.mobile_enc as string),
+      maskMobile(decrypt(r.mobile_enc as string)),
     ]
       .map(esc)
       .join(','),
@@ -314,7 +327,7 @@ const QUEUES: Record<string, Queue> = {
 };
 
 const queueQuery = z.object({
-  page: z.coerce.number().int().min(1).default(1),
+  page: z.coerce.number().int().min(1).max(10_000).default(1),
   status: z.enum(QUEUE_STATUSES).optional(),
 });
 
@@ -355,12 +368,13 @@ const queueUpdate = z.object({
 adminRouter.patch('/queues/:queue/:id', validate(queueUpdate), async (req, res) => {
   const qd = QUEUES[req.params.queue as string];
   if (!qd) throw notFound('Queue');
+  const id = parseUuid(req.params.id, 'Record');
   const b = req.body as z.infer<typeof queueUpdate>;
   const patch: Record<string, unknown> = { status: b.status, updated_at: db.fn.now() };
   if (qd.table === 'grievances' && b.resolution !== undefined) patch.resolution = b.resolution;
-  const n = await db(qd.table).where({ id: req.params.id }).update(patch);
+  const n = await db(qd.table).where({ id }).update(patch);
   if (!n) throw notFound('Record');
-  await audit(res.locals.staff!.id, 'update', qd.entity, req.params.id as string, { status: b.status });
+  await audit(res.locals.staff!.id, 'update', qd.entity, id, { status: b.status });
   res.json({ ok: true });
 });
 
@@ -369,7 +383,14 @@ const lenderSchema = z.object({
   name: z.string().trim().min(2).max(120),
   lenderType: z.enum(LENDER_TYPES),
   regulator: z.string().trim().min(2).max(40).default('RBI'),
-  website: z.string().trim().url().max(200).nullable().optional(),
+  website: z
+    .string()
+    .trim()
+    .url()
+    .max(200)
+    .refine((u) => /^https?:\/\//i.test(u), 'Must be an http(s) URL')
+    .nullable()
+    .optional(),
   grievanceContact: z.string().trim().max(300).nullable().optional(),
   active: z.boolean().default(true),
   showOnHome: z.boolean().default(true),
@@ -423,18 +444,31 @@ const lenderRow = (b: z.infer<typeof lenderSchema>) => ({
 });
 
 adminRouter.post('/lenders', requireAdmin, validate(lenderSchema), async (req, res) => {
-  const [row] = await db('lenders').insert(lenderRow(req.body)).returning('id');
-  await audit(res.locals.staff!.id, 'create', 'lender', row.id);
-  res.status(201).json({ id: row.id });
+  try {
+    const [row] = await db('lenders').insert(lenderRow(req.body)).returning('id');
+    await audit(res.locals.staff!.id, 'create', 'lender', row.id);
+    res.status(201).json({ id: row.id });
+  } catch (err) {
+    if (pgCode(err) === '23505')
+      throw conflict('A lender with this name already exists', { name: 'Duplicate' });
+    throw err;
+  }
 });
 
 adminRouter.put('/lenders/:id', requireAdmin, validate(lenderSchema), async (req, res) => {
-  const n = await db('lenders')
-    .where({ id: req.params.id })
-    .update({ ...lenderRow(req.body), updated_at: db.fn.now() });
-  if (!n) throw notFound('Lender');
-  await audit(res.locals.staff!.id, 'update', 'lender', req.params.id as string);
-  res.json({ ok: true });
+  const id = parseUuid(req.params.id, 'Lender');
+  try {
+    const n = await db('lenders')
+      .where({ id })
+      .update({ ...lenderRow(req.body), updated_at: db.fn.now() });
+    if (!n) throw notFound('Lender');
+    await audit(res.locals.staff!.id, 'update', 'lender', id);
+    res.json({ ok: true });
+  } catch (err) {
+    if (pgCode(err) === '23505')
+      throw conflict('A lender with this name already exists', { name: 'Duplicate' });
+    throw err;
+  }
 });
 
 // The image is the raw request body. The type comes from its bytes, not from the Content-Type header.
@@ -443,25 +477,27 @@ adminRouter.put(
   requireAdmin,
   express.raw({ type: () => true, limit: LOGO_MAX_BYTES }),
   async (req, res) => {
+    const id = parseUuid(req.params.id, 'Lender');
     const body = req.body as unknown;
     const bytes = Buffer.isBuffer(body) ? body : Buffer.alloc(0);
     const mime = sniffImage(bytes);
     if (!mime) throw new AppError(422, 'logo_invalid', 'Upload a PNG, JPEG or WebP image up to 200 KB');
     const n = await db('lenders')
-      .where({ id: req.params.id })
+      .where({ id })
       .update({ logo: bytes, logo_mime: mime, logo_updated_at: db.fn.now(), updated_at: db.fn.now() });
     if (!n) throw notFound('Lender');
-    await audit(res.locals.staff!.id, 'update_logo', 'lender', req.params.id as string);
+    await audit(res.locals.staff!.id, 'update_logo', 'lender', id);
     res.json({ ok: true });
   },
 );
 
 adminRouter.delete('/lenders/:id/logo', requireAdmin, async (req, res) => {
+  const id = parseUuid(req.params.id, 'Lender');
   const n = await db('lenders')
-    .where({ id: req.params.id })
+    .where({ id })
     .update({ logo: null, logo_mime: null, logo_updated_at: null, updated_at: db.fn.now() });
   if (!n) throw notFound('Lender');
-  await audit(res.locals.staff!.id, 'remove_logo', 'lender', req.params.id as string);
+  await audit(res.locals.staff!.id, 'remove_logo', 'lender', id);
   res.status(204).end();
 });
 
@@ -477,7 +513,12 @@ const rateCardSchema = z
     minTenure: z.number().int().min(0).max(360),
     maxTenure: z.number().int().min(0).max(360),
     foirCap: z.number().min(0.1).max(0.9).nullable(),
-    kfsUrl: z.string().url().max(300).nullable(),
+    kfsUrl: z
+      .string()
+      .url()
+      .max(300)
+      .refine((u) => /^https?:\/\//i.test(u), 'Must be an http(s) URL')
+      .nullable(),
     effectiveFrom: z.string().date(),
     effectiveTo: z.string().date().nullable(),
     active: z.boolean().default(true),
@@ -535,16 +576,27 @@ adminRouter.get('/rate-cards', async (_req, res) => {
 });
 
 adminRouter.post('/rate-cards', requireAdmin, validate(rateCardSchema), async (req, res) => {
-  const [row] = await db('rate_cards').insert(cardRow(req.body)).returning('id');
-  await audit(res.locals.staff!.id, 'create', 'rate_card', row.id);
-  res.status(201).json({ id: row.id });
+  try {
+    const [row] = await db('rate_cards').insert(cardRow(req.body)).returning('id');
+    await audit(res.locals.staff!.id, 'create', 'rate_card', row.id);
+    res.status(201).json({ id: row.id });
+  } catch (err) {
+    if (pgCode(err) === '23503') throw badRequest('Unknown lenderId', { lenderId: 'Lender not found' });
+    throw err;
+  }
 });
 
 adminRouter.put('/rate-cards/:id', requireAdmin, validate(rateCardSchema), async (req, res) => {
-  const n = await db('rate_cards')
-    .where({ id: req.params.id })
-    .update({ ...cardRow(req.body), updated_at: db.fn.now() });
-  if (!n) throw notFound('Rate card');
-  await audit(res.locals.staff!.id, 'update', 'rate_card', req.params.id as string, req.body);
-  res.json({ ok: true });
+  const id = parseUuid(req.params.id, 'Rate card');
+  try {
+    const n = await db('rate_cards')
+      .where({ id })
+      .update({ ...cardRow(req.body), updated_at: db.fn.now() });
+    if (!n) throw notFound('Rate card');
+    await audit(res.locals.staff!.id, 'update', 'rate_card', id, req.body);
+    res.json({ ok: true });
+  } catch (err) {
+    if (pgCode(err) === '23503') throw badRequest('Unknown lenderId', { lenderId: 'Lender not found' });
+    throw err;
+  }
 });
